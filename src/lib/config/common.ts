@@ -90,7 +90,7 @@ const Site: Site = {
 		wakatime: 'https://wakatime.com/@jasonlovesdoggo',
 		bluesky: 'https://bsky.app/profile/jsn.cam',
 		instagram: 'https://www.instagram.com/jsn.cam/',
-		x: 'https://x.com/tomlparser'
+		x: 'https://x.com/jsoncam'
 	},
 	repo: {
 		url: 'https://github.com/JasonLovesDoggo/nyx',
