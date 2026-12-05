@@ -3,9 +3,11 @@
  * sync-pics.ts
  *
  * Processes images from src/content/images/, generates responsive variants
- * (webp + jpeg at 800/1200/2000px + original-res jpeg), extracts EXIF
- * metadata (never GPS), uploads to R2 via wrangler, and writes a manifest
- * .ts file that the /pics page imports directly.
+ * (webp + jpeg at 800/1200/2000px + original-res jpeg, rotated upright per
+ * EXIF Orientation), extracts EXIF metadata (never GPS) and the alt text,
+ * title and caption written into the file (XMP / IFD0), uploads to R2 via
+ * wrangler, and writes a manifest .ts file that the /pics page imports
+ * directly.
  *
  * Idempotent: skips images whose SHA-256 hash matches the manifest.
  * Pass --force to re-upload everything (useful if R2 bucket was cleared).
@@ -63,6 +65,8 @@ interface ManifestEntry {
 	originalWidth: number;
 	originalHeight: number;
 	alt: string;
+	title?: string;
+	caption?: string;
 	exif: ExifData;
 	variants: ImageVariant[];
 }
@@ -104,11 +108,93 @@ function formatCamera(make: string | undefined, model: string | undefined): stri
 	return `${trimmedMake} ${trimmedModel}`;
 }
 
-async function extractExif(buffer: Buffer): Promise<ExifData> {
+/**
+ * Read an XMP lang-alt value (or a plain string) as trimmed text, preferring
+ * x-default. exifr returns a string, `{ lang, value }`, an array of those, or
+ * an object keyed by language, depending on the file and version.
+ */
+export function readLangAlt(value: unknown): string | null {
+	const text = (v: unknown): string | null =>
+		typeof v === 'string' || typeof v === 'number' ? String(v).trim() || null : null;
+	if (value === null || value === undefined) return null;
+	const direct = text(value);
+	if (direct !== null || typeof value !== 'object') return direct;
+
+	const entries: { lang: string | null; value: unknown }[] = [];
+	const collect = (v: unknown) => {
+		if (v && typeof v === 'object' && 'value' in v) {
+			const lang = 'lang' in v && typeof v.lang === 'string' ? v.lang : null;
+			entries.push({ lang, value: v.value });
+		} else {
+			entries.push({ lang: null, value: v });
+		}
+	};
+	if (Array.isArray(value)) {
+		value.forEach(collect);
+	} else if ('value' in value) {
+		collect(value);
+	} else {
+		for (const [lang, v] of Object.entries(value)) entries.push({ lang, value: v });
+	}
+
+	const preferred = entries.find((e) => e.lang?.toLowerCase() === 'x-default');
+	for (const entry of preferred ? [preferred, ...entries] : entries) {
+		const found = text(entry.value);
+		if (found !== null) return found;
+	}
+	return null;
+}
+
+/**
+ * The date on the camera's clock face as YYYY-MM-DD, without converting
+ * between zones. Takes EXIF's raw "YYYY:MM:DD HH:MM:SS" (or an ISO-style
+ * string); a Date is read in local time, which is how exifr revives one.
+ */
+export function clockFaceDate(value: unknown): string | null {
+	if (value instanceof Date) {
+		if (Number.isNaN(value.getTime())) return null;
+		const pad = (n: number) => String(n).padStart(2, '0');
+		return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`;
+	}
+	if (typeof value !== 'string') return null;
+	const match = /^\s*(\d{4})[:-](\d{2})[:-](\d{2})/.exec(value);
+	if (!match || match[1] === '0000' || match[2] === '00' || match[3] === '00') return null;
+	return `${match[1]}-${match[2]}-${match[3]}`;
+}
+
+interface PhotoText {
+	alt: string | null;
+	title: string | null;
+	caption: string | null;
+}
+
+/** Alt text, title and caption written into the file by an editor. */
+async function extractText(buffer: Buffer): Promise<PhotoText> {
 	try {
 		const parsed = await exifr.parse(buffer, {
+			ifd0: { pick: ['ImageDescription'] },
+			exif: false,
+			gps: false,
+			interop: false,
+			xmp: true
+		});
+		return {
+			alt: readLangAlt(parsed?.AltTextAccessibility),
+			title: readLangAlt(parsed?.title),
+			caption: readLangAlt(parsed?.description) ?? readLangAlt(parsed?.ImageDescription)
+		};
+	} catch {
+		return { alt: null, title: null, caption: null };
+	}
+}
+
+async function extractExif(buffer: Buffer): Promise<ExifData> {
+	try {
+		// reviveValues: false keeps DateTimeOriginal as the raw clock-face string
+		const parsed = await exifr.parse(buffer, {
 			pick: ['Make', 'Model', 'FNumber', 'ExposureTime', 'ISO', 'FocalLength', 'DateTimeOriginal'],
-			gps: false
+			gps: false,
+			reviveValues: false
 		});
 
 		if (!parsed) {
@@ -128,9 +214,7 @@ async function extractExif(buffer: Buffer): Promise<ExifData> {
 			shutterSpeed: formatShutterSpeed(parsed.ExposureTime),
 			iso: parsed.ISO ?? null,
 			focalLength: parsed.FocalLength ?? null,
-			dateTaken: parsed.DateTimeOriginal
-				? new Date(parsed.DateTimeOriginal).toISOString().slice(0, 10)
-				: null
+			dateTaken: clockFaceDate(parsed.DateTimeOriginal)
 		};
 	} catch {
 		return {
@@ -228,6 +312,8 @@ interface ManifestEntry {
 	originalWidth: number;
 	originalHeight: number;
 	alt: string;
+	title?: string;
+	caption?: string;
 	exif: ExifData;
 	variants: ImageVariant[];
 }
@@ -266,9 +352,11 @@ async function processImage(
 
 	console.log(`Processing: ${filename}`);
 
+	// Every output is rotated upright per EXIF Orientation, so sizes are upright too
+	const open = () => sharp(buffer, { autoOrient: true });
 	const metadata = await sharp(buffer).metadata();
-	const originalWidth = metadata.width ?? 0;
-	const originalHeight = metadata.height ?? 0;
+	const originalWidth = metadata.autoOrient?.width ?? metadata.width ?? 0;
+	const originalHeight = metadata.autoOrient?.height ?? metadata.height ?? 0;
 	const exifData = await extractExif(buffer);
 
 	if (!exifData.camera) {
@@ -276,9 +364,10 @@ async function processImage(
 		return null;
 	}
 
-	// Preserve manually edited alt text from previous entry (non-empty = edited)
+	// Alt text: the file's own, else a manually edited one from the previous entry
+	const text = await extractText(buffer);
 	const previousEntry = existingById.get(id);
-	const alt = previousEntry && previousEntry.alt !== '' ? previousEntry.alt : '';
+	const alt = text.alt ?? (previousEntry && previousEntry.alt !== '' ? previousEntry.alt : '');
 
 	const hex = hashHex(hash);
 	const hashPrefix = hex.slice(0, 8);
@@ -288,7 +377,7 @@ async function processImage(
 	for (const width of WIDTHS) {
 		if (width > originalWidth) continue;
 
-		const resized = sharp(buffer).resize(width);
+		const resized = open().resize(width);
 
 		for (const format of FORMATS) {
 			const ext = format === 'jpeg' ? 'jpg' : format;
@@ -309,7 +398,7 @@ async function processImage(
 	}
 
 	// Original-resolution JPEG variant with file size
-	const originalJpeg = await sharp(buffer).jpeg({ quality: 100 }).toBuffer();
+	const originalJpeg = await open().jpeg({ quality: 100 }).toBuffer();
 	const originalR2Path = `pics/${hashPrefix}/${originalWidth}.jpg`;
 	uploadPromises.push(uploadToR2(originalJpeg, originalR2Path, 'image/jpeg'));
 	variants.push({
@@ -324,7 +413,17 @@ async function processImage(
 
 	console.log(`  Uploaded ${variants.length} variants (${exifData.camera ?? 'unknown camera'})`);
 
-	return { id, hash, originalWidth, originalHeight, alt, exif: exifData, variants };
+	return {
+		id,
+		hash,
+		originalWidth,
+		originalHeight,
+		alt,
+		...(text.title ? { title: text.title } : {}),
+		...(text.caption ? { caption: text.caption } : {}),
+		exif: exifData,
+		variants
+	};
 }
 
 /** Run async tasks with bounded concurrency */
@@ -420,7 +519,9 @@ async function main() {
 	console.log(`Manifest written to ${MANIFEST_PATH}`);
 }
 
-main().catch((err) => {
-	console.error('Fatal error:', err);
-	process.exit(1);
-});
+if (import.meta.main) {
+	main().catch((err) => {
+		console.error('Fatal error:', err);
+		process.exit(1);
+	});
+}
