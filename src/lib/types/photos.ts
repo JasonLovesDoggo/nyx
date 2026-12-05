@@ -18,6 +18,8 @@ export interface ImageVariant {
 export interface PhotoData {
 	id: string;
 	alt: string;
+	title?: string;
+	caption?: string;
 	originalWidth: number;
 	originalHeight: number;
 	exif: ExifData;
