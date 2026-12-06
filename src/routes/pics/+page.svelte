@@ -27,8 +27,11 @@
 	}
 
 	function getFallbackSrc(variants: ImageVariant[], baseUrl: string): string {
-		const fallback = variants.find((v) => v.format === 'jpeg' && v.width === 1200);
-		return fallback ? `${baseUrl}${fallback.url}` : `${baseUrl}${variants[0].url}`;
+		const fallback =
+			variants.find((v) => v.format === 'jpeg' && v.width === 1200) ??
+			variants.find((v) => v.format === 'jpeg') ??
+			variants[0];
+		return `${baseUrl}${fallback.url}`;
 	}
 
 	const sizes = '(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw';
@@ -125,11 +128,12 @@
 					}
 				}}
 			>
-				<source
-					srcset={buildSrcset(image.variants, 'webp', data.r2BaseUrl)}
-					{sizes}
-					type="image/webp"
-				/>
+				{#each ['avif', 'webp'] as format (format)}
+					{@const srcset = buildSrcset(image.variants, format, data.r2BaseUrl)}
+					{#if srcset}
+						<source {srcset} {sizes} type="image/{format}" />
+					{/if}
+				{/each}
 				<img
 					class="block h-auto w-full opacity-0 transition-opacity duration-200 group-hover:opacity-80"
 					srcset={buildSrcset(image.variants, 'jpeg', data.r2BaseUrl)}

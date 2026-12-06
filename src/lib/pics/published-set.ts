@@ -25,6 +25,7 @@ interface PublishedPhoto {
 }
 
 const FORMATS: Record<string, ImageVariant['format'] | undefined> = {
+	'image/avif': 'avif',
 	'image/webp': 'webp',
 	'image/jpeg': 'jpeg'
 };

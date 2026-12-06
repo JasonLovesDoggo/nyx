@@ -9,7 +9,7 @@ export interface ExifData {
 
 export interface ImageVariant {
 	width: number;
-	format: 'webp' | 'jpeg';
+	format: 'avif' | 'webp' | 'jpeg';
 	url: string;
 	original?: boolean;
 	size?: number;
