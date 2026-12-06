@@ -33,7 +33,10 @@
 		targetWidth: number,
 		format: string
 	): string | null {
-		const match = variants.find((v) => v.width === targetWidth && v.format === format);
+		// The largest up to the target width: a photo narrower than 2000px has no 2000
+		const match = variants
+			.filter((v) => v.format === format && v.width <= targetWidth)
+			.sort((a, b) => b.width - a.width)[0];
 		return match ? `${r2BaseUrl}${match.url}` : null;
 	}
 
@@ -55,19 +58,26 @@
 		return getVariantUrl(variants, 2000, 'webp') ?? getVariantUrl(variants, 2000, 'jpeg') ?? '';
 	});
 
+	let currentAvif = $derived(
+		image && currentQuality !== 'original'
+			? getVariantUrl(image.variants, currentQuality === 'preview' ? 800 : 2000, 'avif')
+			: null
+	);
+
 	let originalVariant = $derived(image ? getOriginalVariant(image.variants) : null);
 
 	// Prefetch URLs for adjacent images
 	let prefetchUrls = $derived.by(() => {
 		if (images.length <= 1) return [];
-		const urls: string[] = [];
+		const urls: { href: string; type?: string }[] = [];
 		const prevIdx = (currentIndex - 1 + images.length) % images.length;
 		const nextIdx = (currentIndex + 1) % images.length;
 		for (const idx of [prevIdx, nextIdx]) {
 			const img = images[idx];
 			if (img) {
-				const url = getVariantUrl(img.variants, 2000, 'webp');
-				if (url) urls.push(url);
+				const avif = getVariantUrl(img.variants, 2000, 'avif');
+				const url = avif ?? getVariantUrl(img.variants, 2000, 'webp');
+				if (url) urls.push({ href: url, type: avif ? 'image/avif' : undefined });
 			}
 		}
 		return urls;
@@ -161,8 +171,8 @@
 </script>
 
 <svelte:head>
-	{#each prefetchUrls as url (url)}
-		<link rel="prefetch" href={url} as="image" />
+	{#each prefetchUrls as url (url.href)}
+		<link rel="prefetch" href={url.href} as="image" type={url.type} />
 	{/each}
 </svelte:head>
 
@@ -191,13 +201,18 @@
 			</div>
 		{/if}
 
-		<img
-			class="lightbox-img"
-			class:loading={isLoading && currentQuality === 'preview'}
-			src={currentSrc}
-			alt={image.alt}
-			onload={handleImageLoad}
-		/>
+		<picture class="contents">
+			{#if currentAvif}
+				<source srcset={currentAvif} type="image/avif" />
+			{/if}
+			<img
+				class="lightbox-img"
+				class:loading={isLoading && currentQuality === 'preview'}
+				src={currentSrc}
+				alt={image.alt}
+				onload={handleImageLoad}
+			/>
+		</picture>
 
 		<!-- Top-right controls -->
 		<div class="absolute top-3 right-3 z-[10001] flex gap-2">
