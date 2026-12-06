@@ -1,6 +1,14 @@
 /**
- * Photos for /pics from photos/index.json in PICS_BUCKET, a "published photo set" Winnow writes.
- * Format: https://github.com/JasonLovesDoggo/Winnow/blob/main/docs/design/publish.md
+ * Photos for /pics from the bucket's "published photo set", which Winnow writes:
+ *
+ *   photos/index.json  { format: 'published-photo-set', version: 1, updated, photos: [record, …] }
+ *   record             { id, sha256, published, width, height, title, caption, alt, artist, copyright,
+ *                        captured, camera: { make, model, lens }, exposure: { aperture, shutter, iso, focalLength },
+ *                        files: [{ key, type, width, height, bytes, original? }] }
+ *
+ * `captured` is the clock face where it was taken ("2024-03-02T23:30:51+09:00", or just a date).
+ * Files never change once written; only index.json is rewritten, so a photo appears whole or not at all.
+ * Readers ignore fields they don't know and refuse a version they don't.
  */
 
 import type { ImageVariant, PhotoData } from '#lib/types/photos.js';
