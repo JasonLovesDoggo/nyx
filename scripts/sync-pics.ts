@@ -266,9 +266,10 @@ async function processImage(
 
 	console.log(`Processing: ${filename}`);
 
+	// Sizes and every output are upright, as EXIF Orientation says the photo is seen
 	const metadata = await sharp(buffer).metadata();
-	const originalWidth = metadata.width ?? 0;
-	const originalHeight = metadata.height ?? 0;
+	const originalWidth = metadata.autoOrient?.width ?? metadata.width ?? 0;
+	const originalHeight = metadata.autoOrient?.height ?? metadata.height ?? 0;
 	const exifData = await extractExif(buffer);
 
 	if (!exifData.camera) {
@@ -288,7 +289,7 @@ async function processImage(
 	for (const width of WIDTHS) {
 		if (width > originalWidth) continue;
 
-		const resized = sharp(buffer).resize(width);
+		const resized = sharp(buffer, { autoOrient: true }).resize(width);
 
 		for (const format of FORMATS) {
 			const ext = format === 'jpeg' ? 'jpg' : format;
@@ -309,7 +310,7 @@ async function processImage(
 	}
 
 	// Original-resolution JPEG variant with file size
-	const originalJpeg = await sharp(buffer).jpeg({ quality: 100 }).toBuffer();
+	const originalJpeg = await sharp(buffer, { autoOrient: true }).jpeg({ quality: 100 }).toBuffer();
 	const originalR2Path = `pics/${hashPrefix}/${originalWidth}.jpg`;
 	uploadPromises.push(uploadToR2(originalJpeg, originalR2Path, 'image/jpeg'));
 	variants.push({

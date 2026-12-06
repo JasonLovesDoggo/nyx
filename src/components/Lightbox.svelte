@@ -51,8 +51,13 @@
 			const orig = getOriginalVariant(variants);
 			return orig ? `${r2BaseUrl}${orig.url}` : '';
 		}
-		// high
-		return getVariantUrl(variants, 2000, 'webp') ?? getVariantUrl(variants, 2000, 'jpeg') ?? '';
+		// high: a photo narrower than 2000px has no 2000 variant, so it shows the original
+		const orig = getOriginalVariant(variants);
+		return (
+			getVariantUrl(variants, 2000, 'webp') ??
+			getVariantUrl(variants, 2000, 'jpeg') ??
+			(orig ? `${r2BaseUrl}${orig.url}` : '')
+		);
 	});
 
 	let originalVariant = $derived(image ? getOriginalVariant(image.variants) : null);
@@ -201,7 +206,7 @@
 
 		<!-- Top-right controls -->
 		<div class="absolute top-3 right-3 z-[10001] flex gap-2">
-			{#if currentQuality === 'high' && originalVariant}
+			{#if currentQuality === 'high' && originalVariant && currentSrc !== `${r2BaseUrl}${originalVariant.url}`}
 				<button
 					class="cursor-pointer rounded bg-black/60 px-3 py-2 text-xs font-medium text-white/80 backdrop-blur-sm transition-colors hover:bg-black/80 hover:text-white"
 					onclick={loadOriginal}
