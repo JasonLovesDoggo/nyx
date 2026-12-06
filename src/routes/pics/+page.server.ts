@@ -1,8 +1,12 @@
-import type { PageLoad } from './$types';
+import { env } from 'cloudflare:workers';
+import type { PageServerLoad } from './$types';
 import manifest from '../../content/images/manifest';
+import { readPublishedPhotos } from '#lib/pics/published-set.js';
 
-export const load: PageLoad = async () => {
-	const images = [...manifest.images];
+export const load: PageServerLoad = async () => {
+	// The bucket's published set; until it exists, the photos bundled with the site.
+	const published = await readPublishedPhotos(env.PICS_BUCKET);
+	const images = [...(published ?? manifest.images)];
 
 	// Newest first by date taken, fall back to reverse ID order
 	images.sort((a, b) => {

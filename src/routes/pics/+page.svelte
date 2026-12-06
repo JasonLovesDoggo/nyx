@@ -26,9 +26,13 @@
 			.join(', ');
 	}
 
+	/** The 1200 JPEG, else the largest smaller JPEG, else the original. */
 	function getFallbackSrc(variants: ImageVariant[], baseUrl: string): string {
-		const fallback = variants.find((v) => v.format === 'jpeg' && v.width === 1200);
-		return fallback ? `${baseUrl}${fallback.url}` : `${baseUrl}${variants[0].url}`;
+		const jpegs = variants
+			.filter((v) => v.format === 'jpeg' && v.width <= 1200)
+			.sort((a, b) => b.width - a.width);
+		const fallback = jpegs[0] ?? variants.find((v) => v.original) ?? variants[0];
+		return `${baseUrl}${fallback.url}`;
 	}
 
 	const sizes = '(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw';
@@ -125,11 +129,20 @@
 					}
 				}}
 			>
-				<source
-					srcset={buildSrcset(image.variants, 'webp', data.r2BaseUrl)}
-					{sizes}
-					type="image/webp"
-				/>
+				{#if image.variants.some((v) => v.format === 'avif')}
+					<source
+						srcset={buildSrcset(image.variants, 'avif', data.r2BaseUrl)}
+						{sizes}
+						type="image/avif"
+					/>
+				{/if}
+				{#if image.variants.some((v) => v.format === 'webp')}
+					<source
+						srcset={buildSrcset(image.variants, 'webp', data.r2BaseUrl)}
+						{sizes}
+						type="image/webp"
+					/>
+				{/if}
 				<img
 					class="block h-auto w-full opacity-0 transition-opacity duration-200 group-hover:opacity-80"
 					srcset={buildSrcset(image.variants, 'jpeg', data.r2BaseUrl)}

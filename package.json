@@ -14,7 +14,8 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"format": "prettier --write .",
-		"lint": "prettier --check . && eslint ."
+		"lint": "prettier --check . && eslint .",
+		"test": "bun test src"
 	},
 	"devDependencies": {
 		"@catppuccin/tailwindcss": "^0.1.6",
@@ -35,6 +36,7 @@
 		"@tailwindcss/vite": "^4.3.3",
 		"@types/leaflet": "^1.9.21",
 		"@types/node": "^22.19.17",
+		"aws4fetch": "^1.0.20",
 		"bits-ui": "^1.8.0",
 		"eslint": "^9.39.4",
 		"eslint-config-prettier": "^10.1.8",

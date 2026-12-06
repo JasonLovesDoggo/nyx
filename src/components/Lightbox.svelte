@@ -28,31 +28,47 @@
 	let touchStartX = 0;
 	let touchEndX = 0;
 
+	/** The size at a width, else the largest smaller one: a photo narrower than 2000 px has no 2000. */
 	function getVariantUrl(
 		variants: ImageVariant[],
 		targetWidth: number,
 		format: string
 	): string | null {
-		const match = variants.find((v) => v.width === targetWidth && v.format === format);
-		return match ? `${r2BaseUrl}${match.url}` : null;
+		const sized = variants
+			.filter((v) => v.format === format && !v.original && v.width <= targetWidth)
+			.sort((a, b) => b.width - a.width);
+		return sized.length > 0 ? `${r2BaseUrl}${sized[0].url}` : null;
 	}
 
 	function getOriginalVariant(variants: ImageVariant[]): ImageVariant | null {
 		return variants.find((v) => v.original) ?? null;
 	}
 
+	/** WebP, else JPEG, at a width; AVIF goes in a <source> so browsers without it skip it. */
+	function getFallbackUrl(variants: ImageVariant[], targetWidth: number): string {
+		const original = getOriginalVariant(variants);
+		return (
+			getVariantUrl(variants, targetWidth, 'webp') ??
+			getVariantUrl(variants, targetWidth, 'jpeg') ??
+			(original ? `${r2BaseUrl}${original.url}` : '')
+		);
+	}
+
+	let currentAvif = $derived.by(() => {
+		if (!image || currentQuality === 'original') return null;
+		return getVariantUrl(image.variants, currentQuality === 'preview' ? 800 : 2000, 'avif');
+	});
+
 	let currentSrc = $derived.by(() => {
 		if (!image) return '';
 		const variants = image.variants;
-		if (currentQuality === 'preview') {
-			return getVariantUrl(variants, 800, 'webp') ?? getVariantUrl(variants, 800, 'jpeg') ?? '';
-		}
+		if (currentQuality === 'preview') return getFallbackUrl(variants, 800);
 		if (currentQuality === 'original') {
 			const orig = getOriginalVariant(variants);
 			return orig ? `${r2BaseUrl}${orig.url}` : '';
 		}
 		// high
-		return getVariantUrl(variants, 2000, 'webp') ?? getVariantUrl(variants, 2000, 'jpeg') ?? '';
+		return getFallbackUrl(variants, 2000);
 	});
 
 	let originalVariant = $derived(image ? getOriginalVariant(image.variants) : null);
@@ -60,14 +76,17 @@
 	// Prefetch URLs for adjacent images
 	let prefetchUrls = $derived.by(() => {
 		if (images.length <= 1) return [];
-		const urls: string[] = [];
+		const urls: { href: string; type?: string }[] = [];
 		const prevIdx = (currentIndex - 1 + images.length) % images.length;
 		const nextIdx = (currentIndex + 1) % images.length;
 		for (const idx of [prevIdx, nextIdx]) {
 			const img = images[idx];
 			if (img) {
-				const url = getVariantUrl(img.variants, 2000, 'webp');
-				if (url) urls.push(url);
+				// The AVIF where there is one, typed so a browser without AVIF skips it.
+				const avif = getVariantUrl(img.variants, 2000, 'avif');
+				const fallback = getFallbackUrl(img.variants, 2000);
+				if (avif) urls.push({ href: avif, type: 'image/avif' });
+				else if (fallback) urls.push({ href: fallback });
 			}
 		}
 		return urls;
@@ -161,8 +180,8 @@
 </script>
 
 <svelte:head>
-	{#each prefetchUrls as url (url)}
-		<link rel="prefetch" href={url} as="image" />
+	{#each prefetchUrls as url (url.href)}
+		<link rel="prefetch" href={url.href} as="image" type={url.type} />
 	{/each}
 </svelte:head>
 
@@ -191,13 +210,18 @@
 			</div>
 		{/if}
 
-		<img
-			class="lightbox-img"
-			class:loading={isLoading && currentQuality === 'preview'}
-			src={currentSrc}
-			alt={image.alt}
-			onload={handleImageLoad}
-		/>
+		<picture class="contents">
+			{#if currentAvif}
+				<source srcset={currentAvif} type="image/avif" />
+			{/if}
+			<img
+				class="lightbox-img"
+				class:loading={isLoading && currentQuality === 'preview'}
+				src={currentSrc}
+				alt={image.alt}
+				onload={handleImageLoad}
+			/>
+		</picture>
 
 		<!-- Top-right controls -->
 		<div class="absolute top-3 right-3 z-[10001] flex gap-2">
