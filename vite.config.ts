@@ -28,10 +28,24 @@ const catppuccinThemes = {
 	latte: 'catppuccin-latte'
 };
 
+// Grammars load on first use (see resolveLang) rather than all ~250 up front.
 const highlighter = await createHighlighter({
-	langs: Object.keys(bundledLanguages),
+	langs: [],
 	themes: Object.values(catppuccinThemes)
 });
+
+/** Load the grammar for `lang` if Shiki ships one; otherwise fall back to plain text. */
+async function resolveLang(lang) {
+	if (lang === 'text' || highlighter.getLoadedLanguages().includes(lang)) return lang;
+	try {
+		if (!(lang in bundledLanguages)) throw new Error('no bundled grammar');
+		await highlighter.loadLanguage(lang);
+		return lang;
+	} catch (error) {
+		console.warn(`Failed to load language "${lang}". Falling back to text.`, error);
+		return 'text';
+	}
+}
 
 const htmlEscapes = {
 	'&': '&amp;',
@@ -91,36 +105,20 @@ function getCodeMeta(rawInfo = 'text') {
 		highlighter: async (code, lang = 'text', meta) => {
 			const infoString = [lang, meta].filter(Boolean).join(' ');
 			const { lang: parsedLang, file } = getCodeMeta(infoString);
-			const highlightLang = parsedLang || 'text';
+			// The label keeps the author's language even if we fall back to plain text.
+			const displayLang = parsedLang || 'text';
 			// Share each token's four-theme color set through a content-hashed class.
 			const styleToClass = transformerStyleToClass({ classPrefix: 'tk-' });
-			const transformers = [transformerColorizedBrackets(), styleToClass];
-			let highlighted;
+			const highlighted = highlighter.codeToHtml(code, {
+				lang: await resolveLang(displayLang),
+				themes: catppuccinThemes,
+				defaultColor: false,
+				transformers: [transformerColorizedBrackets(), styleToClass]
+			});
 
-			try {
-				highlighted = highlighter.codeToHtml(code, {
-					lang: highlightLang,
-					themes: catppuccinThemes,
-					defaultColor: false,
-					transformers
-				});
-			} catch (error) {
-				console.warn(
-					`Failed to highlight language "${highlightLang}". Falling back to text.`,
-					error
-				);
-
-				highlighted = highlighter.codeToHtml(code, {
-					lang: 'text',
-					themes: catppuccinThemes,
-					defaultColor: false,
-					transformers
-				});
-			}
-
-			const safeLang = escapeHtml(highlightLang);
+			const safeLang = escapeHtml(displayLang);
 			const safeFile = file ? escapeHtml(file) : '';
-			const showLang = highlightLang && highlightLang !== 'text';
+			const showLang = displayLang !== 'text';
 
 			const copyButton = (
 				floating = false
