@@ -13,9 +13,7 @@
 	import Experience from '#components/Experience.svelte';
 	import LocationMap from '#components/bento/LocationMap.svelte';
 	import TimeWaster from '#components/bento/TimeWaster.svelte';
-	import OpenAI from '#lib/icons/OpenAI.svelte';
-	import Claude from '#lib/icons/Claude.svelte';
-	import { MCP } from '#lib/config/mcp.js';
+	import PingVia from '#components/PingVia.svelte';
 	import { formatDate } from '#lib/utils/date.js';
 	import type { CommitData } from '#lib/api/commits.js';
 
@@ -31,12 +29,6 @@
 	let { data }: { data: PageData } = $props();
 	let isNameHovered = $state(false);
 	const langTotal = $derived((data.commitData?.languages || []).reduce((a, l) => a + l.size, 0));
-
-	// Have your AI assistant message me through /mcp.
-	const pingVia = [
-		{ name: 'ChatGPT', icon: OpenAI, href: MCP.chatgpt },
-		{ name: 'Claude', icon: Claude, href: MCP.claude }
-	];
 </script>
 
 <div class="mx-auto max-w-6xl space-y-12 px-0 py-8 md:space-y-16 md:px-4 md:py-12">
@@ -127,21 +119,7 @@
 				{/if}
 			{/each}
 			<span class="text-surface1 text-xs">|</span>
-			<span class="text-subtext1 inline-flex items-center gap-2 text-sm">
-				Ping me via
-				{#each pingVia as ai (ai.name)}
-					<a
-						href={ai.href}
-						target="_blank"
-						rel="noopener noreferrer"
-						title={ai.name}
-						aria-label={`Message me with ${ai.name}`}
-						class="text-accent transition-opacity hover:opacity-75"
-					>
-						<ai.icon size={16} />
-					</a>
-				{/each}
-			</span>
+			<span class="text-subtext1 text-sm"><PingVia /></span>
 			<span class="text-surface1 text-xs">|</span>
 			<a
 				href="/about"

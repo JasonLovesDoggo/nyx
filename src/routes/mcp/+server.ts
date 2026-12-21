@@ -16,24 +16,39 @@ const cors = {
 	'access-control-expose-headers': 'mcp-protocol-version, mcp-session-id'
 };
 
+const site = 'https://jasoncameron.dev';
+const year = (date?: string) => date?.slice(0, 4) ?? 'now';
+
+// Markdown for the about_me tool, built from the site config so it never drifts.
 async function aboutMe() {
 	const projects = await getAllProjects();
-	return [
-		`# ${Site.name}`,
-		Site.description,
-		`Based in ${Site.seo.location.city}, ${Site.seo.location.region}. Site: https://jasoncameron.dev`,
-		...Object.entries(Site.out).map(([site, link]) => `- ${site}: ${link}`),
-		'# Work',
-		...experienceTimeline.map(
-			(job) =>
-				`- ${job.role} at ${job.company} (${job.startDate.slice(0, 7)} to ${job.endDate?.slice(0, 7) ?? 'now'})${job.details ? `: ${job.details}` : ''}`
-		),
-		'# Projects',
-		...projects.map(
-			({ slug, metadata }) =>
-				`- [${metadata.title}](https://jasoncameron.dev/projects/${slug}): ${metadata.description}`
-		)
-	].join('\n');
+
+	const links = Object.entries(Site.out).map(([name, url]) => `- ${name}: ${url}`);
+	const work = experienceTimeline.map(
+		(job) =>
+			`- **${job.role}, ${job.company}** (${year(job.startDate)} to ${year(job.endDate)}). ${job.details ?? ''}`
+	);
+	const builds = projects.map(
+		({ slug, metadata }) =>
+			`- [${metadata.title}](${site}/projects/${slug}): ${metadata.description}`
+	);
+
+	return `# ${Site.name}
+
+${Site.description}. More at ${site}.
+
+To message me, use the send_message tool.
+
+${links.join('\n')}
+
+# Work
+
+${work.join('\n')}
+
+# Projects
+
+${builds.join('\n')}
+`;
 }
 
 function createServer(ip: string, userAgent: string) {

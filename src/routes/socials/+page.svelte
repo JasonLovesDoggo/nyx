@@ -1,15 +1,7 @@
 <script>
 	import { Socials } from '#lib/config/common.js';
-	import { MCP } from '#lib/config/mcp.js';
-	import OpenAI from '#lib/icons/OpenAI.svelte';
-	import Claude from '#lib/icons/Claude.svelte';
-
-	// Have your AI assistant message me through /mcp.
-	const pingVia = [
-		{ name: 'ChatGPT', icon: OpenAI, href: MCP.chatgpt },
-		{ name: 'Claude', icon: Claude, href: MCP.claude }
-	];
 	import { IconExternalLink } from '@tabler/icons-svelte';
+	import PingVia from '#components/PingVia.svelte';
 </script>
 
 <svelte:head>
@@ -108,21 +100,7 @@
 			<a href="mailto:hi@jasoncameron.dev" class="link text-accent font-medium hover:underline">
 				hi@jasoncameron.dev
 			</a>
-			<span class="inline-flex items-center gap-1.5 whitespace-nowrap">
-				or ping me via
-				{#each pingVia as ai (ai.name)}
-					<a
-						href={ai.href}
-						target="_blank"
-						rel="noopener noreferrer"
-						title={ai.name}
-						aria-label={`Message me with ${ai.name}`}
-						class="text-accent transition-opacity hover:opacity-75"
-					>
-						<ai.icon size={16} />
-					</a>
-				{/each}
-			</span>
+			<PingVia label="or ping me via" />
 		</p>
 	</div>
 </div>
