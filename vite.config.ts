@@ -3,7 +3,7 @@ import adapter from '@sveltejs/adapter-cloudflare';
 import { escapeSvelte, mdsvex } from 'mdsvex';
 import remarkToc from 'remark-toc';
 import rehypeSlug from 'rehype-slug';
-import { bundledLanguages, createHighlighter } from 'shiki';
+import { bundledLanguages, createHighlighter, isSpecialLang } from 'shiki';
 import { transformerColorizedBrackets } from '@shikijs/colorized-brackets';
 import { transformerStyleToClass } from '@shikijs/transformers';
 import remarkMath from 'remark-math';
@@ -34,9 +34,10 @@ const highlighter = await createHighlighter({
 	themes: Object.values(catppuccinThemes)
 });
 
-/** Load the grammar for `lang` if Shiki ships one; otherwise fall back to plain text. */
+/** Load the grammar for `lang` if Shiki ships one; otherwise fall back to plain text.
+ * Shiki handles ansi and the plain-text names (text, txt, plain, plaintext) itself. */
 async function resolveLang(lang) {
-	if (lang === 'text' || highlighter.getLoadedLanguages().includes(lang)) return lang;
+	if (isSpecialLang(lang) || highlighter.getLoadedLanguages().includes(lang)) return lang;
 	try {
 		if (!(lang in bundledLanguages)) throw new Error('no bundled grammar');
 		await highlighter.loadLanguage(lang);
