@@ -3,7 +3,7 @@ import adapter from '@sveltejs/adapter-cloudflare';
 import { escapeSvelte, mdsvex } from 'mdsvex';
 import remarkToc from 'remark-toc';
 import rehypeSlug from 'rehype-slug';
-import { bundledLanguages, createHighlighter } from 'shiki';
+import { bundledLanguages, createHighlighter, isSpecialLang } from 'shiki';
 import { transformerColorizedBrackets } from '@shikijs/colorized-brackets';
 import { transformerStyleToClass } from '@shikijs/transformers';
 import remarkMath from 'remark-math';
@@ -28,10 +28,36 @@ const catppuccinThemes = {
 	latte: 'catppuccin-latte'
 };
 
+// Grammars load on first use (see resolveLang) rather than all ~250 up front.
 const highlighter = await createHighlighter({
-	langs: Object.keys(bundledLanguages),
+	langs: [],
 	themes: Object.values(catppuccinThemes)
 });
+
+/** Languages whose grammar, and every grammar it embeds, is loaded. */
+const readyLangs = new Set();
+
+/** Load the grammar for `lang` if Shiki ships one; otherwise fall back to plain text.
+ * Shiki handles ansi and the plain-text names (text, txt, plain, plaintext) itself. */
+async function resolveLang(lang) {
+	if (isSpecialLang(lang) || readyLangs.has(lang)) return lang;
+	try {
+		if (!(lang in bundledLanguages)) throw new Error('no bundled grammar');
+		// Markdown, MDX, Vue and friends highlight nested code with grammars they only
+		// list as lazy, which loadLanguage skips. Load them too, so a nested fence is
+		// highlighted no matter which blocks happened to load its language first.
+		const { default: grammars } = await bundledLanguages[lang]();
+		const lazy = grammars
+			.flatMap((grammar) => grammar.embeddedLangsLazy ?? [])
+			.filter((name) => name in bundledLanguages);
+		await highlighter.loadLanguage(lang, ...new Set(lazy));
+		readyLangs.add(lang);
+		return lang;
+	} catch (error) {
+		console.warn(`Failed to load language "${lang}". Falling back to text.`, error);
+		return 'text';
+	}
+}
 
 const htmlEscapes = {
 	'&': '&amp;',
@@ -91,36 +117,20 @@ function getCodeMeta(rawInfo = 'text') {
 		highlighter: async (code, lang = 'text', meta) => {
 			const infoString = [lang, meta].filter(Boolean).join(' ');
 			const { lang: parsedLang, file } = getCodeMeta(infoString);
-			const highlightLang = parsedLang || 'text';
+			// The label keeps the author's language even if we fall back to plain text.
+			const displayLang = parsedLang || 'text';
 			// Share each token's four-theme color set through a content-hashed class.
 			const styleToClass = transformerStyleToClass({ classPrefix: 'tk-' });
-			const transformers = [transformerColorizedBrackets(), styleToClass];
-			let highlighted;
+			const highlighted = highlighter.codeToHtml(code, {
+				lang: await resolveLang(displayLang),
+				themes: catppuccinThemes,
+				defaultColor: false,
+				transformers: [transformerColorizedBrackets(), styleToClass]
+			});
 
-			try {
-				highlighted = highlighter.codeToHtml(code, {
-					lang: highlightLang,
-					themes: catppuccinThemes,
-					defaultColor: false,
-					transformers
-				});
-			} catch (error) {
-				console.warn(
-					`Failed to highlight language "${highlightLang}". Falling back to text.`,
-					error
-				);
-
-				highlighted = highlighter.codeToHtml(code, {
-					lang: 'text',
-					themes: catppuccinThemes,
-					defaultColor: false,
-					transformers
-				});
-			}
-
-			const safeLang = escapeHtml(highlightLang);
+			const safeLang = escapeHtml(displayLang);
 			const safeFile = file ? escapeHtml(file) : '';
-			const showLang = highlightLang && highlightLang !== 'text';
+			const showLang = displayLang !== 'text';
 
 			const copyButton = (
 				floating = false
