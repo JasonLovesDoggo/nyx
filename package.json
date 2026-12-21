@@ -35,7 +35,6 @@
 		"@types/bun": "^1.5.0",
 		"@types/leaflet": "^1.9.23",
 		"@types/node": "^22.20.8",
-		"bits-ui": "^1.8.0",
 		"eslint": "^10",
 		"eslint-config-prettier": "^10.2.0",
 		"eslint-plugin-svelte": "^3.24.1",
