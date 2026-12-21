@@ -3,11 +3,9 @@
 	import Claude from '#lib/icons/Claude.svelte';
 	import { MCP } from '#lib/config/mcp.js';
 
-	const q = encodeURIComponent(MCP.prompt);
-
 	const assistants = [
-		{ name: 'ChatGPT', icon: OpenAI, href: `https://chatgpt.com/?q=${q}` },
-		{ name: 'Claude', icon: Claude, href: `https://claude.ai/new?q=${q}` }
+		{ name: 'ChatGPT', icon: OpenAI, href: MCP.chatgpt },
+		{ name: 'Claude', icon: Claude, href: MCP.claude }
 	];
 </script>
 

@@ -61,7 +61,7 @@ function createServer(ip: string, userAgent: string) {
 			description:
 				'Send Jason Cameron a message. It lands in his inbox and he replies by email to the address given. Ask the user for their email first.',
 			inputSchema: {
-				message: z.string().min(1).max(4000).describe('The message for Jason.'),
+				message: z.string().trim().min(1).max(4000).describe('The message for Jason.'),
 				email: z.email().max(320).describe('Where Jason should reply.'),
 				name: z.string().max(200).optional().describe('Who the message is from.')
 			},

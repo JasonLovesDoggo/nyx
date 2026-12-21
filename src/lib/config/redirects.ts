@@ -14,7 +14,7 @@ const redirects = createRedirects([
 	{ paths: ['/insta', '/ig'], url: Site.out.instagram },
 	{ paths: ['/cal', '/chat'], url: Site.out.calcom },
 	{ paths: '/repo', url: Site.repo.url },
-	{ paths: '/ping', url: `https://claude.ai/new?q=${encodeURIComponent(MCP.prompt)}` },
+	{ paths: '/ping', url: MCP.claude },
 	{ paths: '/abacus', url: 'https://v2.jasoncameron.dev/abacus' },
 	{ paths: '/resume', url: '/resume.pdf' },
 	{ paths: '/foodle', url: 'https://foodle.jasoncameron.dev' },
