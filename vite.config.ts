@@ -34,13 +34,24 @@ const highlighter = await createHighlighter({
 	themes: Object.values(catppuccinThemes)
 });
 
+/** Languages whose grammar, and every grammar it embeds, is loaded. */
+const readyLangs = new Set();
+
 /** Load the grammar for `lang` if Shiki ships one; otherwise fall back to plain text.
  * Shiki handles ansi and the plain-text names (text, txt, plain, plaintext) itself. */
 async function resolveLang(lang) {
-	if (isSpecialLang(lang) || highlighter.getLoadedLanguages().includes(lang)) return lang;
+	if (isSpecialLang(lang) || readyLangs.has(lang)) return lang;
 	try {
 		if (!(lang in bundledLanguages)) throw new Error('no bundled grammar');
-		await highlighter.loadLanguage(lang);
+		// Markdown, MDX, Vue and friends highlight nested code with grammars they only
+		// list as lazy, which loadLanguage skips. Load them too, so a nested fence is
+		// highlighted no matter which blocks happened to load its language first.
+		const { default: grammars } = await bundledLanguages[lang]();
+		const lazy = grammars
+			.flatMap((grammar) => grammar.embeddedLangsLazy ?? [])
+			.filter((name) => name in bundledLanguages);
+		await highlighter.loadLanguage(lang, ...new Set(lazy));
+		readyLangs.add(lang);
 		return lang;
 	} catch (error) {
 		console.warn(`Failed to load language "${lang}". Falling back to text.`, error);
