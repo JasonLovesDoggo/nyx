@@ -75,9 +75,16 @@
 				L.tileLayer(carto('dark_nolabels'), { ...tileOptions, className: 'map-base' }).addTo(
 					mapInstance
 				);
-				L.tileLayer(carto('dark_only_labels'), { ...tileOptions, className: 'map-labels' }).addTo(
-					mapInstance
-				);
+				// Leaflet keeps the previous zoom's tiles as placeholders until the new ones load.
+				// The labels layer is transparent, so those show as doubled text: keep none.
+				const LabelLayer = L.TileLayer.extend({
+					_retainParent: () => false,
+					_retainChildren: () => {}
+				});
+				new LabelLayer(carto('dark_only_labels'), {
+					...tileOptions,
+					className: 'map-labels'
+				}).addTo(mapInstance);
 
 				leafletLoaded = true;
 			})();
@@ -201,5 +208,10 @@
 
 	:global(.map-labels) {
 		filter: url(#map-labels-filter);
+	}
+
+	/* Hide labels while a zoom animation scales the old ones; the new ones fade in. */
+	:global(.leaflet-zoom-anim .map-labels) {
+		visibility: hidden;
 	}
 </style>
