@@ -81,7 +81,7 @@ function createServer(ip: string, userAgent: string) {
 				from: { name: 'jasoncameron.dev', email: MCP.sender },
 				to: MCP.inbox,
 				replyTo: { name: sender, email },
-				subject: `Message from ${sender}`,
+				subject: `New MCP Message From ${sender}`,
 				text: `${message}\n\n--\nFrom: ${sender} <${email}>\nVia: ${userAgent}`
 			});
 

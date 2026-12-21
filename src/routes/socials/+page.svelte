@@ -1,5 +1,15 @@
 <script>
 	import { Socials } from '#lib/config/common.js';
+	import { MCP } from '#lib/config/mcp.js';
+	import OpenAI from '#lib/icons/OpenAI.svelte';
+	import Claude from '#lib/icons/Claude.svelte';
+
+	// Have your AI assistant message me through /mcp.
+	const links = [
+		...Socials,
+		{ url: MCP.chatgpt, label: 'Ping me via ChatGPT', icon: OpenAI },
+		{ url: MCP.claude, label: 'Ping me via Claude', icon: Claude }
+	];
 	import { IconExternalLink } from '@tabler/icons-svelte';
 </script>
 
@@ -21,7 +31,7 @@
 
 	<!-- Social Links Grid -->
 	<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-		{#each Socials as social (social.label)}
+		{#each links as social (social.label)}
 			{@const Icon = social.icon}
 			<a
 				href={social.url}

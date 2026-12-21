@@ -1,4 +1,4 @@
-// Used by the homepage "Message Me" card and the /mcp route.
+// Used by the /mcp route and the "Ping me via" links (homepage, /socials, /ping).
 const url = 'https://jasoncameron.dev/mcp';
 const prompt = encodeURIComponent(
 	`Use the MCP server at ${url} to send Jason Cameron a message. The message is whatever I say next.`
