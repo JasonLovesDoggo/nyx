@@ -5,16 +5,15 @@
 		IconArrowRight,
 		IconExternalLink,
 		IconArticle,
-		IconCalendarEvent,
 		IconActivity
 	} from '@tabler/icons-svelte';
-	import Site from '#lib/config/common.js';
 	import { Home } from '#lib/config/pages.js';
 	import ThemeSelector from '#components/themes/ThemeSelector.svelte';
 	import ColorSelector from '#components/themes/ColorSelector.svelte';
 	import Experience from '#components/Experience.svelte';
 	import LocationMap from '#components/bento/LocationMap.svelte';
 	import TimeWaster from '#components/bento/TimeWaster.svelte';
+	import MessageMe from '#components/bento/MessageMe.svelte';
 	import { formatDate } from '#lib/utils/date.js';
 	import type { CommitData } from '#lib/api/commits.js';
 
@@ -151,25 +150,8 @@
 				<ColorSelector />
 			</div>
 
-			<!-- Box 2: Book a chat -->
-			<div class="border-surface0 bg-base rounded-xl border p-4 shadow-lg lg:col-span-1">
-				<h3 class="text-text mb-3 flex items-center gap-2 text-sm font-semibold">
-					<IconCalendarEvent size={16} class="text-accent" />
-					Let's Connect
-				</h3>
-				<p class="text-subtext0 mb-4 text-sm">
-					Always open to interesting projects and conversations.
-				</p>
-				<a
-					href={Site.out.calcom}
-					target="_blank"
-					rel="noopener noreferrer"
-					class="bg-accent/80 focus:ring-accent/50 focus:ring-offset-base inline-flex w-full items-center justify-center gap-2 rounded-md px-3 py-1.5 text-base text-sm font-medium shadow-sm transition-colors focus:ring-2 focus:ring-offset-2 focus:outline-none"
-				>
-					<IconCalendarEvent size={16} />
-					Book a Chat
-				</a>
-			</div>
+			<!-- Box 2: Have your AI message me -->
+			<MessageMe />
 
 			<!-- Box 3: Location Map -->
 			<LocationMap />

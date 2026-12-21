@@ -71,7 +71,9 @@
 		"wrangler": "^4.176.0"
 	},
 	"dependencies": {
-		"leaflet": "^1.9.4"
+		"@modelcontextprotocol/sdk": "1.32.3",
+		"leaflet": "^1.9.4",
+		"zod": "4.6.7"
 	},
 	"imports": {
 		"#lib": "./src/lib/index.js",
