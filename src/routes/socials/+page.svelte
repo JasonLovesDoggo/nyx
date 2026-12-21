@@ -117,7 +117,7 @@
 						rel="noopener noreferrer"
 						title={ai.name}
 						aria-label={`Message me with ${ai.name}`}
-						class="hover:text-accent transition-colors"
+						class="text-accent transition-opacity hover:opacity-75"
 					>
 						<ai.icon size={16} />
 					</a>
