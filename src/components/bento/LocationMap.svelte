@@ -75,16 +75,12 @@
 				L.tileLayer(carto('dark_nolabels'), { ...tileOptions, className: 'map-base' }).addTo(
 					mapInstance
 				);
-				// Leaflet keeps the previous zoom's tiles as placeholders until the new ones load.
-				// The labels layer is transparent, so those show as doubled text: keep none.
-				const LabelLayer = L.TileLayer.extend({
-					_retainParent: () => false,
-					_retainChildren: () => {}
-				});
-				new LabelLayer(carto('dark_only_labels'), {
+				const labels = L.tileLayer(carto('dark_only_labels'), {
 					...tileOptions,
 					className: 'map-labels'
-				}).addTo(mapInstance);
+				});
+				keepLabelsUntilLoaded(labels);
+				labels.addTo(mapInstance);
 
 				leafletLoaded = true;
 			})();
@@ -95,6 +91,44 @@
 			clearInterval(interval);
 		};
 	});
+
+	// Leaflet fades each tile of a new zoom level in over the stretched old level. Opaque base
+	// tiles hide that, but on the transparent labels layer both levels would show at once (or
+	// neither, if the old one is dropped early). Keep the new level hidden and the old one on
+	// screen until every new tile has loaded, then swap them in the same frame.
+	function keepLabelsUntilLoaded(layer: L.TileLayer) {
+		type Grid = {
+			_level?: { el: HTMLElement; zoom: number };
+			_tiles: Record<string, { current: boolean; loaded?: number; active?: boolean }>;
+			_pruneTiles(): void;
+			_setView(...args: unknown[]): void;
+		};
+		const grid = layer as unknown as Grid;
+		const prune = grid._pruneTiles.bind(layer);
+		const setView = grid._setView.bind(layer);
+		let shownZoom: number | undefined;
+
+		const sync = () => {
+			const level = grid._level;
+			if (!level || level.zoom === shownZoom) return;
+			const tiles = Object.values(grid._tiles).filter((tile) => tile.current);
+			const ready = tiles.length > 0 && tiles.every((tile) => tile.loaded);
+			level.el.style.visibility = ready ? '' : 'hidden';
+			if (!ready) return;
+			for (const tile of tiles) tile.active = true;
+			shownZoom = level.zoom;
+			prune();
+		};
+
+		grid._pruneTiles = () => {
+			if (grid._level?.zoom === shownZoom) prune();
+		};
+		grid._setView = (...args) => {
+			setView(...args);
+			sync();
+		};
+		layer.on('load', sync);
+	}
 
 	function recenterMap() {
 		if (mapInstance) {
@@ -210,8 +244,8 @@
 		filter: url(#map-labels-filter);
 	}
 
-	/* Hide labels while a zoom animation scales the old ones; the new ones fade in. */
-	:global(.leaflet-zoom-anim .map-labels) {
-		visibility: hidden;
+	/* Labels swap a whole zoom level at once (keepLabelsUntilLoaded), so skip the tile fade. */
+	:global(.map-labels .leaflet-tile) {
+		opacity: 1 !important;
 	}
 </style>
