@@ -5,6 +5,8 @@ interface __BaseEnv_Env {
 	NYXCACHE: KVNamespace;
 	PICS_BUCKET: R2Bucket;
 	ASSETS: Fetcher;
+	EMAIL: SendEmail;
+	RATE_LIMITER: RateLimit;
 }
 declare namespace Cloudflare {
 	interface Env extends __BaseEnv_Env {}

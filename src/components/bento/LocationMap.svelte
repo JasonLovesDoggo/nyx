@@ -81,7 +81,9 @@
 	}
 </script>
 
-<div class="border-surface0 bg-base flex flex-col rounded-xl border p-4 shadow-lg lg:col-span-1">
+<div
+	class="border-surface0 bg-base flex flex-col rounded-xl border p-4 shadow-lg lg:col-span-1 xl:col-span-2"
+>
 	<button
 		onclick={recenterMap}
 		class="text-text hover:text-accent mb-3 flex w-full cursor-pointer items-center gap-2 text-left text-sm font-semibold transition-colors"

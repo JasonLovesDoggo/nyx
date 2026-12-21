@@ -1,6 +1,7 @@
 <script>
 	import { Socials } from '#lib/config/common.js';
 	import { IconExternalLink } from '@tabler/icons-svelte';
+	import PingVia from '#components/PingVia.svelte';
 </script>
 
 <svelte:head>
@@ -92,11 +93,14 @@
 
 	<!-- Footer Call-to-Action -->
 	<div class="mt-12 text-center">
-		<p class="text-subtext1 text-sm">
+		<p
+			class="text-subtext1 inline-flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-sm"
+		>
 			Prefer email? Reach out at
 			<a href="mailto:hi@jasoncameron.dev" class="link text-accent font-medium hover:underline">
 				hi@jasoncameron.dev
 			</a>
+			<PingVia label="or ping me via" />
 		</p>
 	</div>
 </div>
