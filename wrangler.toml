@@ -3,7 +3,7 @@ main = ".svelte-kit/cloudflare/_worker.js"
 compatibility_date = "2025-09-02"
 compatibility_flags = [ "nodejs_compat" ]
 workers_dev = false
-preview_urls = false
+preview_urls = true # per-branch Worker Previews get a workers.dev URL
 # Served via routes on the existing proxied DNS records (they still CNAME to the old
 # Pages project, but the Worker answers every request before it reaches Pages).
 routes = [
@@ -49,6 +49,15 @@ binding = "PICS_BUCKET"
 # `nyx-pics-preview` (empty): an R2 binding can write and delete, so branch code
 # never gets the production gallery bucket
 bucket_name = "nyx-pics-preview"
+
+[[previews.send_email]]
+name = "EMAIL"
+
+# Same namespace as production: one IP gets one quota for the shared inbox.
+[[previews.ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+simple = { limit = 5, period = 60 }
 
 [previews.placement]
 mode = "smart"
