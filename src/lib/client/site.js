@@ -121,6 +121,20 @@
 		const copyButton = target?.closest('.code-block__copy');
 		if (copyButton) void copyCode(copyButton);
 
+		// The address is assembled here so it never appears in the markup.
+		if (target?.closest('[data-email]')) {
+			location.href = `mailto:${atob('Y29udGFjdEA=')}${location.hostname}`;
+		}
+
+		// Modified clicks keep their usual meaning (new tab, new window, download).
+		const anchor = target?.closest('a[data-copy-anchor]');
+		const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+		if (anchor instanceof HTMLAnchorElement && !modified) {
+			event.preventDefault();
+			history.pushState(null, '', anchor.hash);
+			void writeClipboard(location.href);
+		}
+
 		// Any link in the menu closes it: the browser won't for new-tab links,
 		// modified clicks, the current page, or SvelteKit client-side navigations.
 		if (target?.closest('#sidebar-nav a[href]')) {
