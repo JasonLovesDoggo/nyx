@@ -5,10 +5,9 @@
 	import Claude from '#lib/icons/Claude.svelte';
 
 	// Have your AI assistant message me through /mcp.
-	const links = [
-		...Socials,
-		{ url: MCP.chatgpt, label: 'Ping me via ChatGPT', icon: OpenAI },
-		{ url: MCP.claude, label: 'Ping me via Claude', icon: Claude }
+	const pingVia = [
+		{ name: 'ChatGPT', icon: OpenAI, href: MCP.chatgpt },
+		{ name: 'Claude', icon: Claude, href: MCP.claude }
 	];
 	import { IconExternalLink } from '@tabler/icons-svelte';
 </script>
@@ -31,7 +30,7 @@
 
 	<!-- Social Links Grid -->
 	<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-		{#each links as social (social.label)}
+		{#each Socials as social (social.label)}
 			{@const Icon = social.icon}
 			<a
 				href={social.url}
@@ -102,11 +101,28 @@
 
 	<!-- Footer Call-to-Action -->
 	<div class="mt-12 text-center">
-		<p class="text-subtext1 text-sm">
+		<p
+			class="text-subtext1 inline-flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-sm"
+		>
 			Prefer email? Reach out at
 			<a href="mailto:hi@jasoncameron.dev" class="link text-accent font-medium hover:underline">
 				hi@jasoncameron.dev
 			</a>
+			<span class="inline-flex items-center gap-1.5 whitespace-nowrap">
+				or ping me via
+				{#each pingVia as ai (ai.name)}
+					<a
+						href={ai.href}
+						target="_blank"
+						rel="noopener noreferrer"
+						title={ai.name}
+						aria-label={`Message me with ${ai.name}`}
+						class="hover:text-accent transition-colors"
+					>
+						<ai.icon size={16} />
+					</a>
+				{/each}
+			</span>
 		</p>
 	</div>
 </div>
