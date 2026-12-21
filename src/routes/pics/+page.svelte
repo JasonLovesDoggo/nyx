@@ -60,14 +60,14 @@
 	<!-- Filter bar -->
 	<div class="mt-3 mb-4 flex flex-wrap items-center gap-2">
 		{#each filters.uniqueCameras as camera (camera)}
-			{@const active = filters.selectedCameras.includes(camera)}
+			{const active = $derived(filters.selectedCameras.includes(camera))}
 			<button
-				class="bg-surface0 flex cursor-pointer items-center gap-1 rounded px-2 py-1 text-xs font-semibold transition-colors"
-				class:text-accent={active}
-				class:bg-surface1={active}
-				class:text-subtext0={!active}
-				class:hover:text-text={!active}
-				class:hover:bg-surface1={!active}
+				class={[
+					'flex cursor-pointer items-center gap-1 rounded px-2 py-1 text-xs font-semibold transition-colors',
+					active
+						? 'bg-surface1 text-accent'
+						: 'bg-surface0 text-subtext0 hover:bg-surface1 hover:text-text'
+				]}
 				onclick={() => filters.toggleFilter('camera', camera)}
 			>
 				{#if isPhone(camera)}
@@ -83,14 +83,14 @@
 		{/each}
 
 		{#each filters.uniqueYears as year (year)}
-			{@const active = filters.selectedYears.includes(year)}
+			{const active = $derived(filters.selectedYears.includes(year))}
 			<button
-				class="bg-surface0 flex cursor-pointer items-center gap-1 rounded px-2 py-1 text-xs font-semibold transition-colors"
-				class:text-accent={active}
-				class:bg-surface1={active}
-				class:text-subtext0={!active}
-				class:hover:text-text={!active}
-				class:hover:bg-surface1={!active}
+				class={[
+					'flex cursor-pointer items-center gap-1 rounded px-2 py-1 text-xs font-semibold transition-colors',
+					active
+						? 'bg-surface1 text-accent'
+						: 'bg-surface0 text-subtext0 hover:bg-surface1 hover:text-text'
+				]}
 				onclick={() => filters.toggleFilter('year', year)}
 			>
 				<IconCalendar size={14} stroke={1.5} />

@@ -72,8 +72,10 @@
 					title="CTP Webring"
 				>
 					<span class="text-rosewater">c</span><span class="text-green">p</span><span
-						class="text-blue">t</span
+						class="text-blue"
 					>
+						t
+					</span>
 				</a>
 				<span class="text-xs leading-none opacity-75">
 					<span class="opacity-40">{'{'}</span>
@@ -82,8 +84,10 @@
 						target="_blank"
 						rel="noopener noreferrer"
 						class="text-accent hover:text-accent/80 px-0.5 align-top transition-colors duration-200"
-						title="Previous site in webring">&lt;</a
+						title="Previous site in webring"
 					>
+						&lt;
+					</a>
 
 					<span class="text-accent opacity-40">|</span>
 
@@ -92,8 +96,10 @@
 						target="_blank"
 						rel="noopener noreferrer"
 						class="text-accent hover:text-accent/80 px-0.5 align-top transition-colors duration-200"
-						title="Next site in webring">&gt;</a
+						title="Next site in webring"
 					>
+						&gt;
+					</a>
 
 					<span class="opacity-40">}</span>
 				</span>
@@ -163,7 +169,7 @@
 
 			<div class="flex items-center gap-x-3">
 				{#each Socials.filter((item) => item.footer) as item (item.url)}
-					{@const Icon = item.icon}
+					{const Icon = $derived(item.icon)}
 					<a
 						href={item.url}
 						target="_blank"

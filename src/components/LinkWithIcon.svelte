@@ -22,7 +22,7 @@
 	class={`text-subtext1 hover:text-accent inline-flex items-center gap-1.5 transition-colors duration-200 ${extraClasses}`}
 >
 	{#if icon}
-		{@const IconComponent = icon}
+		{const IconComponent = $derived(icon)}
 		<IconComponent size={18} stroke={1.5} class="shrink-0" />
 	{/if}
 	<span>{text}</span>

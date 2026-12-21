@@ -3,17 +3,12 @@
 	import { getRandomAccentColor } from '#lib/stores/theme.js';
 	import { IconTag } from '@tabler/icons-svelte';
 
-	export let project: ProjectEntry;
+	let { project }: { project: ProjectEntry } = $props();
 
 	// Assign a random color to each tag
-	const tagColors =
-		project.metadata.tags?.reduce(
-			(acc, tag) => {
-				acc[tag] = getRandomAccentColor();
-				return acc;
-			},
-			{} as Record<string, string>
-		) || {};
+	const tagColors = $derived(
+		Object.fromEntries((project.metadata.tags ?? []).map((tag) => [tag, getRandomAccentColor()]))
+	);
 </script>
 
 {#if project.metadata.tags && project.metadata.tags.length > 0}

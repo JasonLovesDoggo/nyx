@@ -105,26 +105,31 @@
 
 {#snippet slabWords()}
 	{#each words as word, i (i)}
-		{@const vtName = getViewTransitionName(word, i, words)}
-		{@const wordConfig = wordConfigs[i] ?? {
-			size: 3,
-			colored: false,
-			italic: false,
-			color: undefined
-		}}
-		{@const h = hashCode(colorHash + i)}
-		{@const fontWeight = wordConfig.italic ? [300, 400, 500][h % 3] : 900}
-		{@const colorClass = wordConfig.color
-			? ''
-			: (wordConfig.colorClass ?? getColorClass(i, wordConfig.colored))}
-		{@const inlineStyle = `view-transition-name: ${vtName}; font-size: ${wordConfig.size}rem; font-weight: ${fontWeight};${
-			wordConfig.color ? ` color: ${wordConfig.color};` : ''
-		}`}
+		{const vtName = $derived(getViewTransitionName(word, i, words))}
+		{const wordConfig = $derived(
+			wordConfigs[i] ?? {
+				size: 3,
+				colored: false,
+				italic: false,
+				color: undefined
+			}
+		)}
+		{const h = $derived(hashCode(colorHash + i))}
+		{const fontWeight = $derived(wordConfig.italic ? [300, 400, 500][h % 3] : 900)}
+		{const colorClass = $derived(
+			wordConfig.color ? '' : (wordConfig.colorClass ?? getColorClass(i, wordConfig.colored))
+		)}
+		{const inlineStyle = $derived(
+			`view-transition-name: ${vtName}; font-size: ${wordConfig.size}rem; font-weight: ${fontWeight};${
+				wordConfig.color ? ` color: ${wordConfig.color};` : ''
+			}`
+		)}
 		<span
-			class={`leading-none uppercase ${colorClass}`}
-			class:font-jetbrains-mono={!wordConfig.italic}
-			class:font-serif={wordConfig.italic}
-			class:italic={wordConfig.italic}
+			class={[
+				'leading-none uppercase',
+				colorClass,
+				wordConfig.italic ? 'font-serif italic' : 'font-jetbrains-mono'
+			]}
 			style={inlineStyle}
 		>
 			{word}

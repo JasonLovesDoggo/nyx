@@ -22,7 +22,7 @@
 
 		{#each breadcrumbs as text, i ('Bred' + i)}
 			<li class="mx-0.5 inline-flex items-center">/</li>
-			{@const href = '/' + breadcrumbs.slice(0, i + 1).join('/')}
+			{const href = $derived('/' + breadcrumbs.slice(0, i + 1).join('/'))}
 
 			{#if i === breadcrumbs.length - 1}
 				{@render breadcrumb({ text })}

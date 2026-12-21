@@ -29,7 +29,7 @@
 	{#if data.posts.length}
 		<div class="space-y-6">
 			{#each data.posts as post (post.slug)}
-				{@const titleWords = words(post.metadata.title.text)}
+				{const titleWords = $derived(words(post.metadata.title.text))}
 				<a href={`/posts/${post.slug}`} class="block">
 					<article class="space-y-2">
 						<h2 class="text-text hover:text-accent text-xl font-semibold">

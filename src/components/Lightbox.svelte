@@ -192,8 +192,7 @@
 		{/if}
 
 		<img
-			class="lightbox-img"
-			class:loading={isLoading && currentQuality === 'preview'}
+			class={['lightbox-img', { loading: isLoading && currentQuality === 'preview' }]}
 			src={currentSrc}
 			alt={image.alt}
 			onload={handleImageLoad}

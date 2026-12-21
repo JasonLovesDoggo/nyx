@@ -3,7 +3,7 @@
 	import { IconMenu2 } from '@tabler/icons-svelte';
 	import { mainNavItems } from '#lib/config/navItems.js';
 
-	let { toggleSidebar } = $props<{ toggleSidebar: () => void }>();
+	let { toggleSidebar }: { toggleSidebar: () => void } = $props();
 </script>
 
 <div class="header sticky top-0 z-10 flex h-24 items-center justify-between p-5 pb-10 select-none">

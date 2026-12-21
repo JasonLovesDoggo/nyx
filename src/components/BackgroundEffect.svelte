@@ -35,13 +35,9 @@
 
 		if (cellIndex >= 0 && hoveredChild) {
 			if (!prevDown[cellIndex] && isMouseDown) {
-				let clickBgValue = '';
-				let currentColorName;
-				currentColorName = accentColorNames[lastAccentIndex];
+				const currentColorName = accentColorNames[lastAccentIndex];
 				lastAccentIndex = (lastAccentIndex + 1) % accentColorNames.length; // Prepare for next
-				// clickBgValue = `color-mix(in srgb, var(--color-${currentColorName}) 60%, transparent)`;
-				clickBgValue = `var(--color-${currentColorName})`;
-				hoveredChild.style.setProperty('background', clickBgValue);
+				hoveredChild.style.setProperty('background', `var(--color-${currentColorName})`);
 			}
 
 			if (isMouseDown) {

@@ -42,8 +42,7 @@
 
 		{#each post.metadata.tags as tag (post.slug + tag)}
 			<span
-				class="tag bg-surface0 rounded px-2 py-1 font-semibold"
-				class:text-subtext0={!colored}
+				class={['tag bg-surface0 rounded px-2 py-1 font-semibold', { 'text-subtext0': !colored }]}
 				style={colored ? `color: var(--color-${tagColors[tag]});` : ''}
 			>
 				{tag}

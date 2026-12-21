@@ -65,8 +65,10 @@
 			{/if}
 			{#if data.metadata.links && data.metadata.links.length > 0}
 				{#each data.metadata.links as link (data.slug + link.text)}
-					{@const Icon = getIconByName(
-						link.icon || (link.text.toLowerCase().includes('github') ? 'github' : 'external')
+					{const Icon = $derived(
+						getIconByName(
+							link.icon || (link.text.toLowerCase().includes('github') ? 'github' : 'external')
+						)
 					)}
 					<a
 						href={link.url}

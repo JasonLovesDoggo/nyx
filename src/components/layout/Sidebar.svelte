@@ -5,7 +5,7 @@
 	import ThemeSelector from '#components/themes/ThemeSelector.svelte';
 	import ColorSelector from '#components/themes/ColorSelector.svelte';
 
-	let { isOpen, closeSidebar } = $props<{ isOpen: boolean; closeSidebar: () => void }>();
+	let { isOpen, closeSidebar }: { isOpen: boolean; closeSidebar: () => void } = $props();
 
 	let currentPath = $derived(page.url.pathname);
 </script>
@@ -48,7 +48,7 @@
 	<nav class="flex-1 overflow-y-auto p-4">
 		<ul class="space-y-2" role="list">
 			{#each mainNavItems as item (item.title)}
-				{@const isActive = !item.external && currentPath === item.href}
+				{const isActive = $derived(!item.external && currentPath === item.href)}
 				<li>
 					<a
 						href={item.href}
@@ -68,7 +68,7 @@
 			<li class="text-subtext0 px-2 py-1 text-xs font-semibold tracking-wider uppercase">More</li>
 
 			{#each moreNavItems as item (item.title)}
-				{@const isActive = !item.external && currentPath === item.href}
+				{const isActive = $derived(!item.external && currentPath === item.href)}
 				<li>
 					<a
 						href={item.href}

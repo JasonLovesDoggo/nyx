@@ -25,10 +25,12 @@
 							aria-label={`View details for ${item.role} at ${item.company}`}
 						>
 							<img
-								class:monochrome-logo={item.logoMonochrome}
 								src={item.logoUrl}
 								alt={item.logoAlt}
-								class="flex max-h-8 min-h-7 w-auto min-w-6 grow-9 object-contain"
+								class={[
+									'flex max-h-8 min-h-7 w-auto min-w-6 grow-9 object-contain',
+									{ 'monochrome-logo': item.logoMonochrome }
+								]}
 								style={item.logoScale ? `transform: scale(${item.logoScale})` : ''}
 							/>
 							<span class="text-subtext1 group-hover:text-text group-focus-visible:text-text">
@@ -53,10 +55,12 @@
 						<div class="mb-3 flex items-start justify-between">
 							<div class="flex items-center gap-3">
 								<img
-									class:monochrome-logo={item.logoMonochrome}
 									src={item.logoUrl}
 									alt={item.logoAlt}
-									class="h-10 w-auto max-w-16 shrink-0 rounded-md object-contain p-1"
+									class={[
+										'h-10 w-auto max-w-16 shrink-0 rounded-md object-contain p-1',
+										{ 'monochrome-logo': item.logoMonochrome }
+									]}
 									style={item.logoScale ? `transform: scale(${item.logoScale})` : ''}
 								/>
 								<div>
