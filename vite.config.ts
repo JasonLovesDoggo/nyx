@@ -21,6 +21,11 @@ import { defineConfig } from 'vite';
 import { enhancedImages } from '@sveltejs/enhanced-img';
 import { escapeTemplateLiteral, rehypeShikiStyles } from './scripts/shiki-styles.js';
 
+// The footer links the deployed commit. Workers Builds provides it as WORKERS_CI_COMMIT_SHA.
+// Set it here, not via `.env`: the Cloudflare adapter copies Wrangler's view of `.env` into
+// process.env, and Wrangler expands `$WORKERS_CI_COMMIT_SHA` to an empty string.
+process.env.PUBLIC_COMMIT_SHA ||= process.env.WORKERS_CI_COMMIT_SHA ?? '';
+
 const catppuccinThemes = {
 	mocha: 'catppuccin-mocha',
 	macchiato: 'catppuccin-macchiato',
