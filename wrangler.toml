@@ -1,7 +1,19 @@
 name = "nyx"
-pages_build_output_dir = ".svelte-kit/cloudflare"
+main = ".svelte-kit/cloudflare/_worker.js"
 compatibility_date = "2025-09-02"
 compatibility_flags = [ "nodejs_compat" ]
+workers_dev = false
+preview_urls = false
+# Served via routes on the existing proxied DNS records (they still CNAME to the old
+# Pages project, but the Worker answers every request before it reaches Pages).
+routes = [
+	{ pattern = "jasoncameron.dev/*", zone_name = "jasoncameron.dev" },
+	{ pattern = "nyx.jasoncameron.dev/*", zone_name = "jasoncameron.dev" }
+]
+
+[assets]
+binding = "ASSETS"
+directory = ".svelte-kit/cloudflare"
 
 # Cloudflare KV backing the SSR caches (created as `nyx-cache`)
 [[kv_namespaces]]
@@ -13,7 +25,4 @@ binding = "PICS_BUCKET"
 bucket_name = "nyx-pics"
 
 [placement]
-mode = "off"
-
-[env.production.placement]
 mode = "smart"
