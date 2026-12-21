@@ -41,53 +41,66 @@
 		updateTime();
 		const interval = setInterval(updateTime, 1000);
 		let destroyed = false;
+		let visibility: IntersectionObserver | undefined;
+
+		// Leaflet is ~43 KB gzipped: fetch it only when the map is about to scroll into view.
+		const loadMap = async () => {
+			const L = (await import('leaflet')).default;
+			await import('leaflet/dist/leaflet.css');
+
+			if (destroyed || !mapContainer) {
+				return;
+			}
+
+			mapInstance = L.map(mapContainer, {
+				zoomControl: false,
+				attributionControl: false,
+				dragging: true,
+				scrollWheelZoom: true,
+				doubleClickZoom: true,
+				boxZoom: true,
+				keyboard: true,
+				touchZoom: true
+			}).setView(mapCenter, 11);
+
+			const carto = (style: string) =>
+				`https://{s}.basemaps.cartocdn.com/${style}/{z}/{x}/{y}{r}.png?key=cb1_31yr_1_c550289dfdcca99ae44a32c2`;
+			const tileOptions = {
+				maxZoom: 19,
+				attribution: '',
+				keepBuffer: 4,
+				updateWhenIdle: false,
+				updateWhenZooming: false
+			};
+			// Base and labels are separate layers so each gets its own theme filter.
+			L.tileLayer(carto('dark_nolabels'), { ...tileOptions, className: 'map-base' }).addTo(
+				mapInstance
+			);
+			const labels = L.tileLayer(carto('dark_only_labels'), {
+				...tileOptions,
+				className: 'map-labels'
+			});
+			keepLabelsUntilLoaded(labels);
+			labels.addTo(mapInstance);
+
+			leafletLoaded = true;
+		};
 
 		if (browser && mapContainer) {
-			(async () => {
-				const L = (await import('leaflet')).default;
-				await import('leaflet/dist/leaflet.css');
-
-				if (destroyed || !mapContainer) {
-					return;
-				}
-
-				mapInstance = L.map(mapContainer, {
-					zoomControl: false,
-					attributionControl: false,
-					dragging: true,
-					scrollWheelZoom: true,
-					doubleClickZoom: true,
-					boxZoom: true,
-					keyboard: true,
-					touchZoom: true
-				}).setView(mapCenter, 11);
-
-				const carto = (style: string) =>
-					`https://{s}.basemaps.cartocdn.com/${style}/{z}/{x}/{y}{r}.png?key=cb1_31yr_1_c550289dfdcca99ae44a32c2`;
-				const tileOptions = {
-					maxZoom: 19,
-					attribution: '',
-					keepBuffer: 4,
-					updateWhenIdle: false,
-					updateWhenZooming: false
-				};
-				// Base and labels are separate layers so each gets its own theme filter.
-				L.tileLayer(carto('dark_nolabels'), { ...tileOptions, className: 'map-base' }).addTo(
-					mapInstance
-				);
-				const labels = L.tileLayer(carto('dark_only_labels'), {
-					...tileOptions,
-					className: 'map-labels'
-				});
-				keepLabelsUntilLoaded(labels);
-				labels.addTo(mapInstance);
-
-				leafletLoaded = true;
-			})();
+			visibility = new IntersectionObserver(
+				(entries) => {
+					if (!entries.some((entry) => entry.isIntersecting)) return;
+					visibility?.disconnect();
+					void loadMap();
+				},
+				{ rootMargin: '200px' }
+			);
+			visibility.observe(mapContainer);
 		}
 
 		return () => {
 			destroyed = true;
+			visibility?.disconnect();
 			clearInterval(interval);
 		};
 	});

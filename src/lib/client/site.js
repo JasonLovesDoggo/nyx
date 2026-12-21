@@ -336,6 +336,37 @@
 		});
 	}
 
+	// --- Page transitions ---
+
+	// Navigations are full page loads animated by cross-document view transitions
+	// (@view-transition in app.css). If the visitor starts scrolling, show the live
+	// page at once rather than a snapshot lagging behind it.
+	window.addEventListener('pagereveal', (event) => {
+		const transition = event.viewTransition;
+		if (!transition) return;
+		const controller = new AbortController();
+		const skip = () => transition.skipTransition();
+		const options = { passive: true, signal: controller.signal };
+		window.addEventListener('wheel', skip, options);
+		window.addEventListener('touchmove', skip, options);
+		window.addEventListener(
+			'keydown',
+			(key) => {
+				if (key.defaultPrevented || key.ctrlKey || key.metaKey || key.altKey) return;
+				if (
+					key.target instanceof Element &&
+					key.target.closest('input, textarea, select, button, [contenteditable]')
+				)
+					return;
+				if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(key.key))
+					skip();
+			},
+			{ signal: controller.signal }
+		);
+		const cleanup = () => controller.abort();
+		transition.finished.then(cleanup, cleanup);
+	});
+
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', onReady, { once: true });
 	} else {

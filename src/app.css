@@ -74,6 +74,14 @@
 	font-size: var(--text-base); /* 1rem (16px) */
 	line-height: var(--text-base--line-height); /* calc(1.5 / 1) */
 }
+/* Content pages are separate documents (no client-side router), so opt full page
+   loads into the same transitions the router runs with startViewTransition. */
+@media (prefers-reduced-motion: no-preference) {
+	@view-transition {
+		navigation: auto;
+	}
+}
+
 /* Keep the shared-element morph and its fades short and in sync. */
 ::view-transition-group(*),
 ::view-transition-old(*),
