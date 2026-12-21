@@ -3,10 +3,36 @@
 	import { onMount } from 'svelte';
 	import { browser } from '$app/env';
 	import Site, { Socials } from '#lib/config/common.js';
+	import type { AbacusResponse } from '#lib/types/abacus.js';
 	import { IconClock, IconGitCommit } from '@tabler/icons-svelte';
 	import { persistentWritable } from '#lib/stores/persistance.js';
 
-	const { value } = $props();
+	const { value }: { value: string } = $props();
+
+	// The server gives up on abacus after 150 ms and renders "infinite". When that
+	// happens, read the count from the browser instead (`/get` doesn't count the
+	// visit again; the server's `/hit` may already have).
+	let clientViews = $state<string | null>(null);
+	const views = $derived(value === 'infinite' && clientViews ? clientViews : value);
+
+	$effect(() => {
+		if (value !== 'infinite') return;
+		const { instance, namespace, key } = Site.abacus;
+		const controller = new AbortController();
+		(async () => {
+			try {
+				const response = await fetch(`${instance}/get/${namespace}/${key}`, {
+					signal: AbortSignal.any([controller.signal, AbortSignal.timeout(5000)])
+				});
+				if (!response.ok) return;
+				const { value: count } = (await response.json()) as AbacusResponse;
+				clientViews = count.toLocaleString();
+			} catch {
+				// still slow or down: keep "infinite"
+			}
+		})();
+		return () => controller.abort();
+	});
 
 	const year = new Date().getFullYear();
 	const shortSha = PUBLIC_COMMIT_SHA ? PUBLIC_COMMIT_SHA.substring(0, 7) : 'dev';
@@ -142,7 +168,7 @@
 				class="text-subtext1 hover:text-accent transition-colors duration-200"
 				title="View Site Analytics"
 			>
-				{value} views
+				{views} views
 			</a>
 
 			<span class="text-surface0 hidden sm:inline">-</span>

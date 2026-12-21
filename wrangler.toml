@@ -26,3 +26,19 @@ bucket_name = "nyx-pics"
 
 [placement]
 mode = "smart"
+
+# Workers Builds deploys every non-production branch with `wrangler preview`,
+# which refuses to run without bindings that are safe for previews.
+[[previews.kv_namespaces]]
+binding = "NYXCACHE"
+# `nyx-cache-preview`, so previews never write into the production SSR cache
+id = "72a8e34426f641328449bfd728fd2861"
+
+[[previews.r2_buckets]]
+binding = "PICS_BUCKET"
+# `nyx-pics-preview` (empty): an R2 binding can write and delete, so branch code
+# never gets the production gallery bucket
+bucket_name = "nyx-pics-preview"
+
+[previews.placement]
+mode = "smart"
