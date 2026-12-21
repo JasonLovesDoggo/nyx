@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { MCP } from '#lib/config/mcp.js';
 import Site from '#lib/config/common.js';
 import { experienceTimeline } from '#lib/config/pages.js';
+import { getAllProjects } from '#lib/content/projects.js';
 import type { RequestHandler } from './$types';
 
 // Let browser-based MCP clients connect.
@@ -15,36 +16,25 @@ const cors = {
 	'access-control-expose-headers': 'mcp-protocol-version, mcp-session-id'
 };
 
-const about = [
-	`# ${Site.name}`,
-	Site.description,
-	`Based in ${Site.seo.location.city}, ${Site.seo.location.region}. Site: https://jasoncameron.dev`,
-	'## Work',
-	...experienceTimeline.map(
-		(job) =>
-			`- ${job.role} at ${job.company} (${job.startDate.slice(0, 7)} to ${job.endDate?.slice(0, 7) ?? 'now'})${job.details ? `: ${job.details}` : ''}`
-	),
-	'## Links',
-	...Object.entries(Site.out).map(([site, link]) => `- ${site}: ${link}`)
-].join('\n');
-
-// Served on a plain GET so agents without MCP support know what to do.
-const guide = `# ${Site.name}'s MCP server
-
-MCP (Streamable HTTP) endpoint: ${MCP.url}
-
-Tools:
-- about_me: who Jason is, his work and links.
-- send_message {message, email, name?}: emails Jason. He replies to \`email\`. Ask the user for it.
-
-No MCP client? POST JSON-RPC directly:
-
-curl ${MCP.url} \\
-  -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' \\
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"send_message","arguments":{"message":"Hi Jason!","email":"you@example.com","name":"Your Name"}}}'
-
-Chat apps that cannot make POST requests: ask the user to add ${MCP.url} as a custom connector, then use the tools.
-`;
+async function aboutMe() {
+	const projects = await getAllProjects();
+	return [
+		`# ${Site.name}`,
+		Site.description,
+		`Based in ${Site.seo.location.city}, ${Site.seo.location.region}. Site: https://jasoncameron.dev`,
+		...Object.entries(Site.out).map(([site, link]) => `- ${site}: ${link}`),
+		'# Work',
+		...experienceTimeline.map(
+			(job) =>
+				`- ${job.role} at ${job.company} (${job.startDate.slice(0, 7)} to ${job.endDate?.slice(0, 7) ?? 'now'})${job.details ? `: ${job.details}` : ''}`
+		),
+		'# Projects',
+		...projects.map(
+			({ slug, metadata }) =>
+				`- [${metadata.title}](https://jasoncameron.dev/projects/${slug}): ${metadata.description}`
+		)
+	].join('\n');
+}
 
 function createServer(ip: string, userAgent: string) {
 	const server = new McpServer({
@@ -61,7 +51,7 @@ function createServer(ip: string, userAgent: string) {
 				'Who Jason Cameron is: what he works on, his work history and where to find him.',
 			annotations: { readOnlyHint: true, openWorldHint: false }
 		},
-		() => ({ content: [{ type: 'text', text: about }] })
+		async () => ({ content: [{ type: 'text', text: await aboutMe() }] })
 	);
 
 	server.registerTool(
@@ -104,15 +94,9 @@ function createServer(ip: string, userAgent: string) {
 
 export const fallback: RequestHandler = async ({ request, getClientAddress }) => {
 	if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+	// Nothing to stream from a stateless server (405 per spec).
 	if (request.method === 'GET') {
-		// MCP clients GET to open an SSE stream, which a stateless server never uses (405 per spec).
-		// Anything else is a person or agent browsing, so show them how to use it.
-		if (request.headers.get('accept')?.includes('text/event-stream')) {
-			return new Response(null, { status: 405, headers: { ...cors, allow: 'POST' } });
-		}
-		return new Response(guide, {
-			headers: { ...cors, 'content-type': 'text/markdown; charset=utf-8' }
-		});
+		return new Response(null, { status: 405, headers: { ...cors, allow: 'POST' } });
 	}
 
 	// Stateless: a fresh server per request, plain JSON responses instead of SSE.
