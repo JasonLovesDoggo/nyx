@@ -11,11 +11,10 @@
 	];
 </script>
 
-<div class="border-surface0 bg-base rounded-xl border p-4 shadow-lg">
-	<h3 class="text-text mb-3 text-sm font-semibold">Message Me</h3>
-	<p class="text-subtext0 mb-4 text-sm">Have your AI send me a message. I reply by email.</p>
+<div class="border-surface0 bg-base flex flex-col rounded-xl border p-4 shadow-lg">
+	<h3 class="text-text text-sm font-semibold">Shoot me a ping via:</h3>
 
-	<div class="flex items-center gap-5">
+	<div class="flex flex-1 items-center justify-center gap-12 py-6">
 		{#each assistants as assistant (assistant.name)}
 			<a
 				href={assistant.href}
@@ -25,7 +24,7 @@
 				aria-label={`Message me with ${assistant.name}`}
 				class="text-subtext1 hover:text-accent focus-visible:ring-accent rounded transition-colors focus:outline-none focus-visible:ring-2"
 			>
-				<assistant.icon size={28} />
+				<assistant.icon size={56} />
 			</a>
 		{/each}
 	</div>
