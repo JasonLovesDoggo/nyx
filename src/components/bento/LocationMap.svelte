@@ -148,7 +148,7 @@
 	</svg>
 	<div class="bg-base relative min-h-48 w-full flex-1 overflow-hidden rounded-lg lg:min-h-0">
 		{#if browser}
-			<div bind:this={mapContainer} class="bg-surface0 h-full w-full"></div>
+			<div bind:this={mapContainer} class="bg-surface0 absolute inset-0"></div>
 			{#if !leafletLoaded}
 				<div class="bg-surface0 absolute inset-0 flex items-center justify-center">
 					<span class="text-subtext1 text-xs">Loading map...</span>
