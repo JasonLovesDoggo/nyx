@@ -43,16 +43,16 @@
 	};
 
 	// State variables
-	let errorCode = page.status;
-	let errorMessage = page.error?.message || 'Page not found';
-	let redirectCounter = CONFIG.REDIRECT_TIME;
-	let scanProgress = 0;
-	let terminalLines = [];
-	let currentTerminalLine = '';
-	let showCursor = true;
-	let terminalMode = Math.floor(Math.random() * 3);
-	let traceRouteOutput = [];
-	let traceRouteComplete = false;
+	const errorCode = $derived(page.status);
+	const errorMessage = $derived(page.error?.message || 'Page not found');
+	let redirectCounter = $state(CONFIG.REDIRECT_TIME);
+	let scanProgress = $state(0);
+	let terminalLines = $state([]);
+	let currentTerminalLine = $state('');
+	let showCursor = $state(true);
+	const terminalMode = Math.floor(Math.random() * 3);
+	let traceRouteOutput = $state([]);
+	let traceRouteComplete = $state(false);
 
 	// Cleanup intervals
 	let intervals = [];
@@ -274,10 +274,10 @@
 							</div>
 						{/each}
 						<div class="text-text inline">
-							<span>{currentTerminalLine}</span><span class="inline-block w-2"
-								>{#if showCursor}_
-								{:else}&nbsp;{/if}</span
-							>
+							<span>{currentTerminalLine}</span><span class="inline-block w-2">
+								{#if showCursor}_
+								{:else}&nbsp;{/if}
+							</span>
 						</div>
 					</div>
 				</div>
@@ -294,10 +294,10 @@
 							</div>
 						{/each}
 						<div class="text-text inline">
-							<span>{currentTerminalLine}</span><span class="inline-block w-2"
-								>{#if showCursor}_
-								{:else}&nbsp;{/if}</span
-							>
+							<span>{currentTerminalLine}</span><span class="inline-block w-2">
+								{#if showCursor}_
+								{:else}&nbsp;{/if}
+							</span>
 						</div>
 					</div>
 				</div>

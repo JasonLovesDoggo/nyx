@@ -82,12 +82,11 @@
 				</p>
 
 				<p class="text-subtext0 text-base leading-relaxed">
-					Outside of software, I enjoy playing Ultimate frisbee, <a href="/pics" class="link"
-						>photography</a
-					>, organizing/participating at/mentoring hackathons and spending time with my dog, Bella (<a
-						href="#bella"
-						class="link">see below</a
-					>). I also have a passion for exploring the world in general! Feel free to
+					Outside of software, I enjoy playing Ultimate frisbee, <a href="/pics" class="link">
+						photography
+					</a>, organizing/participating at/mentoring hackathons and spending time with my dog,
+					Bella (<a href="#bella" class="link">see below</a>). I also have a passion for exploring
+					the world in general! Feel free to
 					<button onclick={handleEmailClick} class="link cursor-pointer">shoot me an email</button> if
 					you'd like to chat.
 				</p>

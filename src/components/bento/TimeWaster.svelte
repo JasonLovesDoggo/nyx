@@ -166,8 +166,10 @@
 		<button
 			class="text-subtext1 hover:text-accent transition-colors"
 			aria-label="What is this?"
-			onclick={() => (showInfo = !showInfo)}><IconInfoCircle size={16} /></button
+			onclick={() => (showInfo = !showInfo)}
 		>
+			<IconInfoCircle size={16} />
+		</button>
 
 		<div
 			class="bg-base/70 border-accent/20 text-subtext0 absolute top-6 right-0 z-10 w-56 rounded-lg border p-3 text-xs shadow-xl backdrop-blur-md transition-all duration-200 {showInfo
@@ -183,8 +185,10 @@
 					href="https://v2.jasoncameron.dev/abacus/"
 					target="_blank"
 					rel="noopener"
-					class="text-accent hover:underline">Abacus</a
+					class="text-accent hover:underline"
 				>
+					Abacus
+				</a>
 			</p>
 		</div>
 	</div>

@@ -48,12 +48,16 @@
 						onblur={() => (isNameHovered = false)}
 						tabindex="0"
 						role="button"
-						aria-label="Hover or focus to see a fun fact about my name">a</span
-					><span aria-hidden="true">son</span><span
+						aria-label="Hover or focus to see a fun fact about my name"
+					>
+						a
+					</span><span aria-hidden="true">son</span><span
 						class={`pointer-events-none inline-flex overflow-hidden align-baseline whitespace-nowrap transition-all duration-500 ease-out select-none ${
 							isNameHovered ? 'max-w-[7ch] opacity-100' : 'max-w-0 opacity-0'
-						}`}>&nbsp;'JSON'</span
+						}`}
 					>
+						&nbsp;'JSON'
+					</span>
 				</span>
 				<span>Cameron</span>
 			</span>
@@ -63,34 +67,42 @@
 				class="link text-accent/85"
 				target="_blank"
 				rel="noopener"
-				href="https://www.flint.com/">Flint</a
-			>. I've written software that is trusted by
-			<a
-				class="link text-accent/85"
-				target="_blank"
-				rel="noopener"
-				href="https://policytoolbox.iiep.unesco.org">The United Nations</a
-			>,
-			<a class="link text-accent/85" target="_blank" rel="noopener" href="https://git.kernel.org"
-				>The Linux Foundation</a
-			>,
-			<a
-				class="link text-accent/85"
-				target="_blank"
-				rel="noopener"
-				href="https://wiki.archlinux.org">Arch Linux</a
-			>,
-			<a class="link text-accent/85" target="_blank" rel="noopener" href="https://gitlab.gnome.org"
-				>GNOME</a
-			>,
-			<a class="link text-accent/85" href="/projects/anubis#valve">Valve</a>,
-			<a class="link text-accent/85" target="_blank" rel="noopener" href="https://trac.ffmpeg.org"
-				>FFmpeg</a
+				href="https://www.flint.com/"
 			>
+				Flint
+			</a>. I've written software that is trusted by
+			<a
+				class="link text-accent/85"
+				target="_blank"
+				rel="noopener"
+				href="https://policytoolbox.iiep.unesco.org"
+			>
+				The United Nations
+			</a>,
+			<a class="link text-accent/85" target="_blank" rel="noopener" href="https://git.kernel.org">
+				The Linux Foundation
+			</a>,
+			<a
+				class="link text-accent/85"
+				target="_blank"
+				rel="noopener"
+				href="https://wiki.archlinux.org"
+			>
+				Arch Linux
+			</a>,
+			<a class="link text-accent/85" target="_blank" rel="noopener" href="https://gitlab.gnome.org">
+				GNOME
+			</a>,
+			<a class="link text-accent/85" href="/projects/anubis#valve">Valve</a>,
+			<a class="link text-accent/85" target="_blank" rel="noopener" href="https://trac.ffmpeg.org">
+				FFmpeg
+			</a>
 			and many others<a
 				href="/projects/anubis"
-				class="hover:text-accent ml-0.5 align-super text-xs font-semibold">[1]</a
-			>. Seeing code I wrote actually help people at scale is what keeps me building. At Flint,
+				class="hover:text-accent ml-0.5 align-super text-xs font-semibold"
+			>
+				[1]
+			</a>. Seeing code I wrote actually help people at scale is what keeps me building. At Flint,
 			we're building autonomous website technology that helps companies turn more of their ad
 			traffic into customers.
 		</p>
@@ -193,9 +205,9 @@
 									class="text-subtext0 hover:text-accent flex min-w-0 items-center gap-2"
 									title={`${commit.repo}: ${commit.message}`}
 								>
-									<span class="text-text flex-shrink-0 font-medium"
-										>{commit.repo.split('/')[1]}:</span
-									>
+									<span class="text-text flex-shrink-0 font-medium">
+										{commit.repo.split('/')[1]}:
+									</span>
 									<span class="min-w-0 flex-1 truncate">{commit.message}</span>
 									{#if commit.additions !== undefined && commit.deletions !== undefined}
 										<span class="flex-shrink-0 text-xs whitespace-nowrap">
@@ -247,9 +259,9 @@
 													></span>
 													<span class="text-subtext0">{lang.name}</span>
 													<span class="text-surface1">•</span>
-													<span class="text-subtext1"
-														>{Math.round((lang.size / langTotal) * 100)}%</span
-													>
+													<span class="text-subtext1">
+														{Math.round((lang.size / langTotal) * 100)}%
+													</span>
 												</span>
 											</div>
 										</div>
@@ -281,8 +293,8 @@
 				{#if data.latestPosts.length > 0}
 					<ul class="list-none space-y-2">
 						{#each data.latestPosts as post (post.slug)}
-							{@const words = post.metadata.title.text.split(' ')}
-							{@const safePath = post.slug.split('/').pop() || post.slug}
+							{const words = $derived(post.metadata.title.text.split(' '))}
+							{const safePath = $derived(post.slug.split('/').pop() || post.slug)}
 							<li>
 								<a
 									href={'/posts/' + post.slug}
@@ -290,8 +302,10 @@
 								>
 									<span class="min-w-0 flex-1 truncate">
 										{#each words as word, i (i)}
-											{@const normalized = word.toLowerCase().replace(/[^a-z0-9\s-_]/g, '')}
-											{@const vtName = `_${safePath}__${normalized}`}
+											{const normalized = $derived(
+												word.toLowerCase().replace(/[^a-z0-9\s-_]/g, '')
+											)}
+											{const vtName = $derived(`_${safePath}__${normalized}`)}
 											<span style="view-transition-name: {vtName};">
 												{word}{i < words.length - 1 ? ' ' : ''}
 											</span>

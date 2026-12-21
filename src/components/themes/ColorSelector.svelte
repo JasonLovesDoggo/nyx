@@ -1,16 +1,16 @@
-<script>
+<script lang="ts">
 	import { Accent, accentColorNames, BackgroundEnabled } from '#lib/stores/theme.js';
 
-	$: selectedIndex = accentColorNames.indexOf($Accent);
-	$: row = Math.floor(selectedIndex / 7);
-	$: col = selectedIndex % 7;
+	const selectedIndex = $derived(accentColorNames.indexOf($Accent));
+	const row = $derived(Math.floor(selectedIndex / 7));
+	const col = $derived(selectedIndex % 7);
 </script>
 
 <div
 	class="relative grid grid-cols-7 gap-[var(--swatch-gap)] [--swatch-gap:0.625rem] md:[--swatch-gap:0.375rem]"
 >
 	{#each accentColorNames as colorName (colorName)}
-		{@const isSelected = $Accent === colorName}
+		{const isSelected = $derived($Accent === colorName)}
 		<button
 			aria-label={`Select ${colorName} accent color`}
 			title={colorName.charAt(0).toUpperCase() + colorName.slice(1)}
@@ -42,8 +42,8 @@
 			class="form-checkbox h-4 w-4 rounded text-current"
 			aria-label="Toggle the colorful background on/off"
 		/>
-		<span class="text-subtext0 ml-2 text-sm"
-			>Background effect: <span class="text-accent">{$BackgroundEnabled ? 'on' : 'off'}</span></span
-		>
+		<span class="text-subtext0 ml-2 text-sm">
+			Background effect: <span class="text-accent">{$BackgroundEnabled ? 'on' : 'off'}</span>
+		</span>
 	</label>
 </div>
