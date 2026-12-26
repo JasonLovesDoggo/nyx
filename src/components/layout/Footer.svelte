@@ -1,58 +1,11 @@
 <script lang="ts">
 	import { PUBLIC_COMMIT_SHA } from '$app/env/public';
-	import { onMount } from 'svelte';
-	import { browser } from '$app/env';
 	import Site, { Socials } from '#lib/config/common.js';
 	import { IconClock, IconGitCommit } from '@tabler/icons-svelte';
-	import { persistentWritable } from '#lib/stores/persistance.js';
-
-	const { value } = $props();
 
 	const year = new Date().getFullYear();
 	const shortSha = PUBLIC_COMMIT_SHA ? PUBLIC_COMMIT_SHA.substring(0, 7) : 'dev';
 	const commitLinkUrl = PUBLIC_COMMIT_SHA ? `${Site.repo.commitBaseUrl}${PUBLIC_COMMIT_SHA}` : '#';
-
-	let timeOnSite = $state('00:00');
-
-	const totalTimeOnSite = persistentWritable<number>('total-time-on-site', {
-		defaultValue: 0
-	});
-
-	function formatTime(seconds: number): string {
-		const hours = Math.floor(seconds / 3600);
-		const minutes = Math.floor((seconds % 3600) / 60);
-		const secs = seconds % 60;
-
-		if (hours > 0) {
-			return `${hours}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-		}
-		return `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-	}
-
-	onMount(() => {
-		if (browser) {
-			const sessionStart = Date.now();
-			const initialTime = $totalTimeOnSite;
-
-			const interval = setInterval(() => {
-				const sessionElapsed = Math.floor((Date.now() - sessionStart) / 1000);
-				timeOnSite = formatTime(initialTime + sessionElapsed);
-			}, 1000);
-
-			const saveTime = () => {
-				const sessionElapsed = Math.floor((Date.now() - sessionStart) / 1000);
-				$totalTimeOnSite = initialTime + sessionElapsed;
-			};
-
-			window.addEventListener('beforeunload', saveTime);
-
-			return () => {
-				clearInterval(interval);
-				window.removeEventListener('beforeunload', saveTime);
-				saveTime();
-			};
-		}
-	});
 </script>
 
 <div class="relative m-auto mx-5 mb-5">
@@ -130,7 +83,9 @@
 		<div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 md:justify-end">
 			<div class="flex items-center gap-1.5" title="How long you have been surfing my site">
 				<IconClock size={14} class="text-subtext1" />
-				<span class="text-accent font-mono text-xs">{timeOnSite}</span>
+				<!-- site.js fills in the time on site and the view count. Both stay static
+				     markup (no {expression}) so hydration never writes over them. -->
+				<span class="text-accent font-mono text-xs" data-time-on-site>00:00</span>
 			</div>
 
 			<span class="text-surface0 hidden sm:inline">-</span>
@@ -142,7 +97,7 @@
 				class="text-subtext1 hover:text-accent transition-colors duration-200"
 				title="View Site Analytics"
 			>
-				{value} views
+				<span data-views-count>infinite</span> views
 			</a>
 
 			<span class="text-surface0 hidden sm:inline">-</span>

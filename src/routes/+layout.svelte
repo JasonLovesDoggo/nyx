@@ -5,26 +5,14 @@
 	import Sidebar from '../components/layout/Sidebar.svelte';
 	import { page } from '$app/state';
 	import { onNavigate } from '$app/navigation';
-	import { onMount } from 'svelte';
 	import Site from '#lib/config/common.js';
-	import BackgroundEffect from '#components/BackgroundEffect.svelte';
-	import { BackgroundEnabled } from '#lib/stores/theme.js';
-	import { initCodeBlocks } from '#lib/client/codeblocks.js';
 	import { baseJsonLd, jsonLdScript } from '#lib/utils/jsonld.js';
 
-	const { data, children } = $props();
+	const { children } = $props();
 
 	let title = $derived(
 		[Site.name, ...page.url.pathname.split('/').slice(1)].filter(Boolean).join(' - ')
 	);
-
-	let isSidebarOpen = $state(false);
-	function toggleSidebar() {
-		isSidebarOpen = !isSidebarOpen;
-	}
-	function closeSidebar() {
-		isSidebarOpen = false;
-	}
 
 	// Enable View Transitions API for SvelteKit navigation
 	onNavigate((navigation) => {
@@ -67,10 +55,6 @@
 			void transition.finished.then(cleanup, cleanup);
 		});
 	});
-
-	onMount(() => {
-		initCodeBlocks();
-	});
 </script>
 
 <svelte:head>
@@ -104,12 +88,8 @@
 </svelte:head>
 
 <div class="text-text mx-auto flex min-h-screen max-w-[90%] flex-col md:max-w-[80%]">
-	{#if $BackgroundEnabled}
-		<BackgroundEffect />
-	{/if}
-
-	<Header {toggleSidebar} />
-	<Sidebar isOpen={isSidebarOpen} {closeSidebar} />
+	<Header />
+	<Sidebar />
 	<main class="flex-1 px-0 py-8 md:px-5">{@render children?.()}</main>
-	<Footer value={data.footerData.value} />
+	<Footer />
 </div>

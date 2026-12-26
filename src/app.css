@@ -122,3 +122,39 @@
 .leaflet-control-attribution {
 	display: none !important;
 }
+
+/* Background effect: the grid site.js adds to <body> when it's switched on. */
+#bg-grid {
+	position: fixed;
+	inset: 0;
+	display: grid;
+	z-index: -2;
+	pointer-events: none;
+	filter: blur(16px) brightness(0.6);
+	grid-template-columns: repeat(5, 1fr);
+	transform: scale(1.05);
+}
+
+#bg-grid div {
+	background: var(--color-bg);
+	transition:
+		75ms background linear,
+		100ms opacity ease-out;
+	opacity: 1;
+}
+
+#bg-grid div:not(.clicked) {
+	animation: bg-grid-fade 1400ms forwards;
+}
+
+@keyframes bg-grid-fade {
+	0% {
+		opacity: 1;
+	}
+	60% {
+		opacity: 0.9;
+	}
+	100% {
+		opacity: 0;
+	}
+}

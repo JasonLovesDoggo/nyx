@@ -2,18 +2,14 @@
 	import Breadcrumb from './Breadcrumb.svelte';
 	import { IconMenu2 } from '@tabler/icons-svelte';
 	import { mainNavItems } from '#lib/config/navItems.js';
-
-	let { toggleSidebar }: { toggleSidebar: () => void } = $props();
 </script>
 
 <div class="header sticky top-0 z-10 flex h-24 items-center justify-between p-5 pb-10 select-none">
 	<Breadcrumb />
 	<button
-		onclick={toggleSidebar}
+		popovertarget="sidebar-nav"
 		class="text-text hover:text-accent rounded p-2 md:hidden"
 		aria-label="Open navigation menu"
-		aria-expanded="false"
-		aria-controls="sidebar-nav"
 	>
 		<IconMenu2 size={24} />
 	</button>
@@ -29,7 +25,7 @@
 			</a>
 		{/each}
 		<button
-			onclick={toggleSidebar}
+			popovertarget="sidebar-nav"
 			class="text-text hover:text-accent cursor-pointer rounded px-3 py-2 text-sm font-medium"
 			aria-label="Open more navigation items"
 		>

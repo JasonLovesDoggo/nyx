@@ -20,6 +20,7 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 import { enhancedImages } from '@sveltejs/enhanced-img';
 import { escapeTemplateLiteral, rehypeShikiStyles } from './scripts/shiki-styles.js';
+import { minifiedImport } from './scripts/minified-import.js';
 
 // The footer links the deployed commit. Workers Builds provides it as WORKERS_CI_COMMIT_SHA.
 // Set it here, not via `.env`: the Cloudflare adapter copies Wrangler's view of `.env` into
@@ -200,6 +201,7 @@ export default defineConfig(({ command }) => {
 
 	return {
 		plugins: [
+			minifiedImport(),
 			isBuild && enhancedImages() /* only enable when building for production */,
 			tailwindcss(),
 			sveltekit({
