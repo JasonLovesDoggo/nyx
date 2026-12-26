@@ -11,11 +11,11 @@
 	const commitLinkUrl = PUBLIC_COMMIT_SHA ? `${Site.repo.commitBaseUrl}${PUBLIC_COMMIT_SHA}` : '#';
 
 	// Counts a view on every full page load. A plain inline script, so it never delays the
-	// HTML and also works on pages that ship no JS. Only production counts; elsewhere it reads.
+	// HTML and also works on pages that ship no JS. Only production (including the nyx. alias) counts; elsewhere it reads.
 	const { instance, namespace, key } = Site.abacus;
 	const viewCounter = `<script>(() => {
 		const show = (text) => document.querySelector('[data-view-count]').textContent = text;
-		const action = location.hostname === '${new URL(Site.url).hostname}' ? 'hit' : 'get';
+		const action = /(^|\\.)jasoncameron\\.dev$/.test(location.hostname) ? 'hit' : 'get';
 		fetch('${instance}/' + action + '/${namespace}/${key}')
 			.then((response) => response.json())
 			.then(({ value }) => show(value.toLocaleString('en-US')))
