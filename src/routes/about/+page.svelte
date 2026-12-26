@@ -9,11 +9,6 @@
 	import Site from '#lib/config/common.js';
 	import AnchorHeader from '#lib/components/AnchorHeader.svelte';
 
-	const handleEmailClick = () => {
-		const email = atob('Y29udGFjdEA=') + window.location.hostname;
-		window.location.href = `mailto:${email}`;
-	};
-
 	type str = string; // my IDE yells at me if i use string in the snippet. :shrug:
 	type num = number; // my IDE yells at me if i use string in the snippet. :shrug:
 </script>
@@ -87,8 +82,8 @@
 					</a>, organizing/participating at/mentoring hackathons and spending time with my dog,
 					Bella (<a href="#bella" class="link">see below</a>). I also have a passion for exploring
 					the world in general! Feel free to
-					<button onclick={handleEmailClick} class="link cursor-pointer">shoot me an email</button> if
-					you'd like to chat.
+					<button type="button" data-email class="link cursor-pointer">shoot me an email</button> if you'd
+					like to chat.
 				</p>
 
 				<div class="flex flex-wrap gap-3 pt-2">
@@ -115,21 +110,16 @@
 					</a>
 
 					<span class="text-surface1">*</span>
-					<span
-						role="button"
+					<!-- site.js builds the mailto on click: this page ships no Svelte JS. -->
+					<button
+						type="button"
+						data-email
 						aria-label="Send an email to contact"
 						class="hover:text-accent inline-flex cursor-pointer items-center gap-1.5 text-sm transition-colors"
-						tabindex="0"
-						onclick={handleEmailClick}
-						onkeydown={(e) => {
-							if (e.key === 'Enter' || e.key === ' ') {
-								handleEmailClick();
-							}
-						}}
 					>
 						<IconMail size={16} />
 						contact[at][thisdomain]
-					</span>
+					</button>
 				</div>
 			</div>
 		</div>

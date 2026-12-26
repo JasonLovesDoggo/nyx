@@ -9,9 +9,28 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta property="og:locale" content="en_US" />
 		<!-- src/lib/client/site.js, inlined by hooks.server.ts: applies the saved theme before first paint -->
-		%nyx.site-script% %sveltekit.head%
+		%nyx.site-script%
+
+		<!-- Prerender same-site pages on hover/press, so following a link to a page that
+		     isn't routed client-side is instant where speculation rules are supported. -->
+		<script type="speculationrules">
+			{
+				"prerender": [
+					{
+						"where": {
+							"and": [{ "href_matches": "/*" }, { "not": { "href_matches": "/api/*" } }]
+						},
+						"eagerness": "moderate"
+					}
+				]
+			}
+		</script>
+		%sveltekit.head%
 	</head>
-	<body data-sveltekit-preload-data="hover">
+	<!-- Every link is a normal browser navigation: content pages ship no router to hand
+	     back to, speculation rules prerender the target on hover, and cross-document view
+	     transitions animate the swap. (Programmatic goto() on /pics still routes client-side.) -->
+	<body data-sveltekit-reload>
 		<div>%sveltekit.body%</div>
 	</body>
 </html>

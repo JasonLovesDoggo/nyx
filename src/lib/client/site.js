@@ -121,6 +121,20 @@
 		const copyButton = target?.closest('.code-block__copy');
 		if (copyButton) void copyCode(copyButton);
 
+		// The address is assembled here so it never appears in the markup.
+		if (target?.closest('[data-email]')) {
+			location.href = `mailto:${atob('Y29udGFjdEA=')}${location.hostname}`;
+		}
+
+		// Modified clicks keep their usual meaning (new tab, new window, download).
+		const anchor = target?.closest('a[data-copy-anchor]');
+		const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+		if (anchor instanceof HTMLAnchorElement && !modified) {
+			event.preventDefault();
+			history.pushState(null, '', anchor.hash);
+			void writeClipboard(location.href);
+		}
+
 		// Any link in the menu closes it: the browser won't for new-tab links,
 		// modified clicks, the current page, or SvelteKit client-side navigations.
 		if (target?.closest('#sidebar-nav a[href]')) {
@@ -335,6 +349,37 @@
 			void countView();
 		});
 	}
+
+	// --- Page transitions ---
+
+	// Navigations are full page loads animated by cross-document view transitions
+	// (@view-transition in app.css). If the visitor starts scrolling, show the live
+	// page at once rather than a snapshot lagging behind it.
+	window.addEventListener('pagereveal', (event) => {
+		const transition = event.viewTransition;
+		if (!transition) return;
+		const controller = new AbortController();
+		const skip = () => transition.skipTransition();
+		const options = { passive: true, signal: controller.signal };
+		window.addEventListener('wheel', skip, options);
+		window.addEventListener('touchmove', skip, options);
+		window.addEventListener(
+			'keydown',
+			(key) => {
+				if (key.defaultPrevented || key.ctrlKey || key.metaKey || key.altKey) return;
+				if (
+					key.target instanceof Element &&
+					key.target.closest('input, textarea, select, button, [contenteditable]')
+				)
+					return;
+				if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(key.key))
+					skip();
+			},
+			{ signal: controller.signal }
+		);
+		const cleanup = () => controller.abort();
+		transition.finished.then(cleanup, cleanup);
+	});
 
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', onReady, { once: true });
