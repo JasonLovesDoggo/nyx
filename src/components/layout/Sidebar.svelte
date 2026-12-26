@@ -5,32 +5,22 @@
 	import ThemeSelector from '#components/themes/ThemeSelector.svelte';
 	import ColorSelector from '#components/themes/ColorSelector.svelte';
 
-	let { isOpen, closeSidebar }: { isOpen: boolean; closeSidebar: () => void } = $props();
-
 	let currentPath = $derived(page.url.pathname);
 </script>
 
-{#if isOpen}
-	<div
-		class="fixed inset-0 z-30 backdrop-blur-sm transition-opacity duration-300 ease-in-out"
-		onclick={closeSidebar}
-		onkeydown={(e) => e.key === 'Escape' && closeSidebar()}
-		role="button"
-		tabindex="-1"
-		aria-label="Close sidebar"
-	></div>
-{/if}
-
+<!-- A native popover: the browser handles open/close, Escape, clicks outside and focus,
+     so the menu also works on pages that ship no JS. -->
 <aside
-	class={`bg-mantle text-text border-surface0 fixed inset-y-0 right-0 z-40 flex w-64 transform flex-col border-l shadow-xl transition-transform duration-300 ease-in-out ${
-		isOpen ? 'translate-x-0' : 'translate-x-full'
-	}`}
 	id="sidebar-nav"
+	popover
+	aria-label="Navigation"
+	class="sidebar bg-mantle text-text border-surface0 fixed inset-y-0 right-0 left-auto m-0 h-full max-h-none w-64 flex-col border-0 border-l p-0 shadow-xl open:flex"
 >
 	<div class="border-surface0 flex h-16 shrink-0 items-center justify-between border-b p-4">
 		<span class="text-accent font-mono text-lg font-semibold">Navigation</span>
 		<button
-			onclick={closeSidebar}
+			popovertarget="sidebar-nav"
+			popovertargetaction="hide"
 			class="text-subtext1 hover:text-red rounded"
 			aria-label="Close navigation menu"
 		>
@@ -56,7 +46,6 @@
 						rel={item.external ? 'noopener noreferrer' : undefined}
 						class="hover:bg-surface0 focus:bg-surface1 block rounded p-2 transition-colors duration-150 focus:outline-none"
 						aria-current={isActive ? 'page' : undefined}
-						onclick={closeSidebar}
 					>
 						{item.title}
 					</a>
@@ -76,7 +65,6 @@
 						rel={item.external ? 'noopener noreferrer' : undefined}
 						class="hover:bg-surface0 focus:bg-surface1 block rounded p-2 transition-colors duration-150 focus:outline-none"
 						aria-current={isActive ? 'page' : undefined}
-						onclick={closeSidebar}
 					>
 						{item.title}
 					</a>
@@ -85,3 +73,32 @@
 		</ul>
 	</nav>
 </aside>
+
+<style>
+	/* Slide in from the right; display/overlay transitions keep it visible while it leaves. */
+	.sidebar {
+		translate: 100% 0;
+		transition:
+			translate 300ms ease-in-out,
+			overlay 300ms allow-discrete,
+			display 300ms allow-discrete;
+	}
+
+	.sidebar:popover-open {
+		translate: 0 0;
+
+		@starting-style {
+			translate: 100% 0;
+		}
+	}
+
+	.sidebar::backdrop {
+		backdrop-filter: blur(4px);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.sidebar {
+			transition: none;
+		}
+	}
+</style>
