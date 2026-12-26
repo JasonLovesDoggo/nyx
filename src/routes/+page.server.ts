@@ -7,7 +7,7 @@ import { measurePerformance } from '#lib/utils/performance.js';
 export const prerender = true;
 
 const thumbs = import.meta.glob<string>('/static/projects/*.webp', {
-	query: '?thumb',
+	query: '?thumb=800',
 	import: 'default'
 });
 const FEATURED_COUNT = 2;

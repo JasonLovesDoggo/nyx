@@ -3,7 +3,7 @@ import Site from '#lib/config/common.js';
 import flintLogo from '/static/logos/flint.svg?inline';
 import stanLogo from '/static/logos/stan.svg?inline';
 import storageboxLogo from '/static/logos/storagebox.svg?inline';
-import hackcanadaLogo from '/static/logos/hackcanada.svg?inline';
+import hackcanadaLogo from '/static/logos/hackcanada.svg?thumb=112';
 
 export const Home = {
 	socialLinks: [

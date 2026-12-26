@@ -42,8 +42,8 @@
 
 <article class="prose mx-auto mb-6 max-w-4xl">
 	<header class="mb-8 space-y-2">
-		<h1 class="text-3xl font-bold">{data.metadata.title}</h1>
-		<p class="text-subtext0 text-sm">
+		<h1 class="mb-[calc(8em/9)] text-3xl font-bold">{data.metadata.title}</h1>
+		<p class="text-subtext0 my-[1.25em] text-sm">
 			{#if data.metadata.published_at}
 				{formatDate(data.metadata.published_at)}
 			{:else}
