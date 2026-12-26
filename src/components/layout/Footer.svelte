@@ -6,11 +6,21 @@
 	import { IconClock, IconGitCommit } from '@tabler/icons-svelte';
 	import { persistentWritable } from '#lib/stores/persistance.js';
 
-	const { value } = $props();
-
 	const year = new Date().getFullYear();
 	const shortSha = PUBLIC_COMMIT_SHA ? PUBLIC_COMMIT_SHA.substring(0, 7) : 'dev';
 	const commitLinkUrl = PUBLIC_COMMIT_SHA ? `${Site.repo.commitBaseUrl}${PUBLIC_COMMIT_SHA}` : '#';
+
+	// Counts a view on every full page load. A plain inline script, so it never delays the
+	// HTML and also works on pages that ship no JS. Only production counts; elsewhere it reads.
+	const { instance, namespace, key } = Site.abacus;
+	const viewCounter = `<script>(() => {
+		const show = (text) => document.querySelector('[data-view-count]').textContent = text;
+		const action = location.hostname === '${new URL(Site.url).hostname}' ? 'hit' : 'get';
+		fetch('${instance}/' + action + '/${namespace}/${key}')
+			.then((response) => response.json())
+			.then(({ value }) => show(value.toLocaleString('en-US')))
+			.catch(() => show('infinite'));
+	})()</${'script'}>`;
 
 	let timeOnSite = $state('00:00');
 
@@ -142,7 +152,7 @@
 				class="text-subtext1 hover:text-accent transition-colors duration-200"
 				title="View Site Analytics"
 			>
-				{value} views
+				<span data-view-count>&hellip;</span> views
 			</a>
 
 			<span class="text-surface0 hidden sm:inline">-</span>
@@ -184,3 +194,6 @@
 		</div>
 	</footer>
 </div>
+
+<!-- eslint-disable-next-line svelte/no-at-html-tags -- static script built from site config -->
+{@html viewCounter}

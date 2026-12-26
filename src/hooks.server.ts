@@ -1,4 +1,6 @@
 import type { Handle } from '@sveltejs/kit/hooks';
+import { building } from '$app/env';
+import { deferHydration } from '#lib/server/defer-hydration.js';
 import redirects from '#lib/config/redirects.js';
 
 // This hook handles redirects for specific paths to their corresponding URLs.
@@ -11,6 +13,16 @@ export const handle: Handle = async ({ event, resolve }) => {
 		return new Response(null, {
 			status: 302,
 			headers: { Location: redirectTo }
+		});
+	}
+
+	if (building && event.route.id === '/') {
+		let html = '';
+		return resolve(event, {
+			transformPageChunk: ({ html: chunk, done }) => {
+				html += chunk;
+				return done ? deferHydration(html) : '';
+			}
 		});
 	}
 

@@ -123,7 +123,10 @@ function processResponse(data: KatibV2Response): CommitData {
 /**
  * Fetches the latest commits from the katib API with KV cache (stale-while-revalidate)
  */
-export async function fetchLatestCommits(kv?: KVNamespace): Promise<CommitData> {
+export async function fetchLatestCommits(
+	kv?: KVNamespace,
+	waitUntil?: (task: Promise<unknown>) => void
+): Promise<CommitData> {
 	// If KV available, try cache-first approach
 	if (kv) {
 		const cached = await getKV<CommitData>(kv, KV_KEY);
@@ -131,7 +134,8 @@ export async function fetchLatestCommits(kv?: KVNamespace): Promise<CommitData> 
 			// Check if stale before refreshing
 			if (isCacheStale(cached, TTL_MS)) {
 				console.log('[PERF] fetchLatestCommits: Cache stale, refreshing in background');
-				void refreshCache(kv);
+				const refresh = refreshCache(kv);
+				waitUntil?.(refresh);
 			} else {
 				console.log('[PERF] fetchLatestCommits: Cache fresh, using cached data');
 			}
@@ -151,7 +155,8 @@ async function refreshCache(kv?: KVNamespace): Promise<CommitData> {
 				'https://katib.jasoncameron.dev/v2/commits/latest?username=JasonLovesDoggo&limit=5',
 				{
 					headers: { Accept: 'application/json', 'User-Agent': 'nyx-website/1.0' },
-					signal: AbortSignal.timeout(800) // 800ms timeout (lowered from 2500ms)
+					// No KV means a build-time prerender, which can afford to wait.
+					signal: AbortSignal.timeout(kv ? 800 : 10_000)
 				}
 			);
 

@@ -6,4 +6,4 @@
 import { getAllTutorials } from '#lib/content/tutorials.js';
 import { createListingPage } from '#lib/utils/pagemeta.js';
 
-export const { load } = createListingPage(getAllTutorials, 'tutorials');
+export const { prerender, load } = createListingPage(getAllTutorials, 'tutorials');

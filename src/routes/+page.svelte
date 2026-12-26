@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import LinkWithIcon from '#components/LinkWithIcon.svelte';
 	import Featured, { type FeaturedProject } from '#components/layout/Featured.svelte';
 	import {
@@ -28,7 +29,18 @@
 
 	let { data }: { data: PageData } = $props();
 	let isNameHovered = $state(false);
-	const langTotal = $derived((data.commitData?.languages || []).reduce((a, l) => a + l.size, 0));
+
+	// The page is prerendered with the commits from build time; swap in the latest ones.
+	let commitData = $derived(data.commitData);
+	onMount(async () => {
+		try {
+			const response = await fetch('/api/commits');
+			if (response.ok) commitData = await response.json();
+		} catch {
+			// Keep the prerendered commits.
+		}
+	});
+	const langTotal = $derived((commitData?.languages || []).reduce((a, l) => a + l.size, 0));
 </script>
 
 <div class="mx-auto max-w-6xl space-y-12 px-0 py-8 md:space-y-16 md:px-4 md:py-12">
@@ -175,9 +187,9 @@
 						[info]
 					</a>
 				</div>
-				{#if data.commitData?.commits?.length > 0}
+				{#if commitData?.commits?.length > 0}
 					<ul class="space-y-1.5 text-sm">
-						{#each data.commitData.commits.slice(0, 4) as commit (commit.sha)}
+						{#each commitData.commits.slice(0, 4) as commit (commit.sha)}
 							<li>
 								<a
 									href={commit.href}
@@ -224,7 +236,7 @@
 						>
 							<div class="bg-surface2 h-2 w-full rounded-[3px]">
 								<div class="flex h-full w-full">
-									{#each data.commitData.languages as lang (lang.name)}
+									{#each commitData.languages as lang (lang.name)}
 										<div
 											class="group relative h-full first:rounded-l-[3px] last:rounded-r-[3px]"
 											style={`width: clamp(8px, ${(lang.size / langTotal) * 100}%, ${(lang.size / langTotal) * 100}%); background-color: ${lang.color};`}

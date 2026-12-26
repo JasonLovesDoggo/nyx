@@ -1,5 +1,9 @@
 import { IconBrandGithub, IconBrandLinkedin, IconBrandX } from '@tabler/icons-svelte';
 import Site from '#lib/config/common.js';
+import flintLogo from '/static/logos/flint.svg?inline';
+import stanLogo from '/static/logos/stan.svg?inline';
+import storageboxLogo from '/static/logos/storagebox.svg?inline';
+import hackcanadaLogo from '/static/logos/hackcanada.svg?inline';
 
 export const Home = {
 	socialLinks: [
@@ -36,7 +40,7 @@ export const experienceTimeline: ExperienceTimelineItem[] = [
 		company: 'Flint',
 		role: 'Founding Engineer',
 		url: 'https://www.flint.com/',
-		logoUrl: '/logos/flint.svg',
+		logoUrl: flintLogo,
 		logoAlt: 'Flint Logo',
 		startDate: '2026-10-01',
 		status: 'current',
@@ -48,7 +52,7 @@ export const experienceTimeline: ExperienceTimelineItem[] = [
 		company: 'Stan',
 		role: 'Sr Full Stack Engineer',
 		url: 'https://stan.store',
-		logoUrl: '/logos/stan.svg',
+		logoUrl: stanLogo,
 		logoAlt: 'Stan Logo',
 		startDate: '2025-06-01',
 		endDate: '2026-09-01',
@@ -61,7 +65,7 @@ export const experienceTimeline: ExperienceTimelineItem[] = [
 		company: 'StorageBox',
 		role: 'CTO',
 		url: 'https://storagebox.app/',
-		logoUrl: '/logos/storagebox.svg',
+		logoUrl: storageboxLogo,
 		logoAlt: 'StorageBox Logo',
 		startDate: '2024-09-01',
 		endDate: '2025-06-01',
@@ -72,7 +76,7 @@ export const experienceTimeline: ExperienceTimelineItem[] = [
 		company: 'Hack Canada',
 		role: 'Cofounder',
 		url: 'https://hackcanada.org/',
-		logoUrl: '/logos/hackcanada.svg',
+		logoUrl: hackcanadaLogo,
 		logoAlt: 'Hack Canada Logo',
 		startDate: '2024-09-01',
 		endDate: '2025-05-01',

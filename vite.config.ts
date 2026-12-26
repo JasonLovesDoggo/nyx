@@ -19,6 +19,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 import { enhancedImages } from '@sveltejs/enhanced-img';
+import { inlineThumbs } from './scripts/inline-thumbs.js';
 import { escapeTemplateLiteral, rehypeShikiStyles } from './scripts/shiki-styles.js';
 
 // The footer links the deployed commit. Workers Builds provides it as WORKERS_CI_COMMIT_SHA.
@@ -200,12 +201,14 @@ export default defineConfig(({ command }) => {
 
 	return {
 		plugins: [
+			inlineThumbs(), // before enhancedImages, which would claim the query
 			isBuild && enhancedImages() /* only enable when building for production */,
 			tailwindcss(),
 			sveltekit({
 				preprocess: [vitePreprocess(), mdsvex(mdsvexOptions)],
 				extensions: ['.svelte', '.svx'],
-				adapter: adapter()
+				adapter: adapter(),
+				inlineStyleThreshold: 100_000 // no extra round trip for CSS
 			}),
 
 			// visualizer({ emitFile: true, filename: 'stats.html' }),
