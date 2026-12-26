@@ -50,7 +50,7 @@
 	<!-- Header Section -->
 	<header class="mb-8 space-y-4">
 		<h1
-			class="text-3xl font-bold md:text-4xl"
+			class="mb-[calc(8em/9)] text-3xl font-bold md:text-4xl"
 			style:view-transition-name="project-title-{data.slug}"
 		>
 			{data.metadata.title}

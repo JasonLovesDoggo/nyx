@@ -12,7 +12,7 @@
 	import { initCodeBlocks } from '#lib/client/codeblocks.js';
 	import { baseJsonLd, jsonLdScript } from '#lib/utils/jsonld.js';
 
-	const { data, children } = $props();
+	const { children } = $props();
 
 	let title = $derived(
 		[Site.name, ...page.url.pathname.split('/').slice(1)].filter(Boolean).join(' - ')
@@ -70,6 +70,7 @@
 
 	onMount(() => {
 		initCodeBlocks();
+		window.dispatchEvent(new Event('app:hydrated'));
 	});
 </script>
 
@@ -111,5 +112,5 @@
 	<Header {toggleSidebar} />
 	<Sidebar isOpen={isSidebarOpen} {closeSidebar} />
 	<main class="flex-1 px-0 py-8 md:px-5">{@render children?.()}</main>
-	<Footer value={data.footerData.value} />
+	<Footer />
 </div>

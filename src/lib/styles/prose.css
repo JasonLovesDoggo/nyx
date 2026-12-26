@@ -1,0 +1,7 @@
+/* Typography for article pages. Kept out of app.css, which is inlined into every page.
+   The sublayer keeps utility classes winning over prose, as they do in a single stylesheet. */
+@import 'tailwindcss/theme.css' layer(theme) reference;
+@import 'tailwindcss/utilities.css' layer(utilities.prose) source(none);
+@plugin '@tailwindcss/typography';
+@config './tailwind.config.js';
+@source inline('prose');

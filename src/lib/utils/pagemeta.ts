@@ -32,8 +32,9 @@ export function createContentPage<T extends ContentEntry>({
 }
 
 export function createListingPage<T>(getAll: () => Promise<T[]>, key: string) {
+	const prerender = true;
 	const load: GenericPageServerLoad = async () => ({
 		[key]: await getAll()
 	});
-	return { load };
+	return { prerender, load };
 }
