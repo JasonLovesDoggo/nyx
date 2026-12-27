@@ -4,8 +4,9 @@
  *
  * Processes images from src/content/images/, generates responsive variants
  * (webp + jpeg at 800/1200/2000px + original-res jpeg), extracts EXIF
- * metadata (never GPS), uploads to R2 via wrangler, and writes a manifest
- * .ts file that the /pics page imports directly.
+ * metadata (never GPS) and the alt text, title and caption written into the
+ * file, uploads to R2 via wrangler, and writes a manifest .ts file that the
+ * /pics page imports directly.
  *
  * Idempotent: skips images whose SHA-256 hash matches the manifest.
  * Pass --force to re-upload everything (useful if R2 bucket was cleared).
@@ -63,6 +64,8 @@ interface ManifestEntry {
 	originalWidth: number;
 	originalHeight: number;
 	alt: string;
+	title?: string;
+	caption?: string;
 	exif: ExifData;
 	variants: ImageVariant[];
 }
@@ -104,35 +107,19 @@ function formatCamera(make: string | undefined, model: string | undefined): stri
 	return `${trimmedMake} ${trimmedModel}`;
 }
 
-async function extractExif(buffer: Buffer): Promise<ExifData> {
+type Tags = Awaited<ReturnType<typeof exifr.parse>>;
+
+/** EXIF and XMP tags in one pass (never GPS); null when the file has none or can't be read. */
+async function readTags(buffer: Buffer): Promise<Tags> {
 	try {
-		const parsed = await exifr.parse(buffer, {
-			pick: ['Make', 'Model', 'FNumber', 'ExposureTime', 'ISO', 'FocalLength', 'DateTimeOriginal'],
-			gps: false
-		});
-
-		if (!parsed) {
-			return {
-				camera: null,
-				aperture: null,
-				shutterSpeed: null,
-				iso: null,
-				focalLength: null,
-				dateTaken: null
-			};
-		}
-
-		return {
-			camera: formatCamera(parsed.Make, parsed.Model),
-			aperture: parsed.FNumber ?? null,
-			shutterSpeed: formatShutterSpeed(parsed.ExposureTime),
-			iso: parsed.ISO ?? null,
-			focalLength: parsed.FocalLength ?? null,
-			dateTaken: parsed.DateTimeOriginal
-				? new Date(parsed.DateTimeOriginal).toISOString().slice(0, 10)
-				: null
-		};
+		return (await exifr.parse(buffer, { xmp: true, gps: false })) ?? null;
 	} catch {
+		return null;
+	}
+}
+
+function extractExif(parsed: Tags): ExifData {
+	if (!parsed) {
 		return {
 			camera: null,
 			aperture: null,
@@ -142,6 +129,27 @@ async function extractExif(buffer: Buffer): Promise<ExifData> {
 			dateTaken: null
 		};
 	}
+
+	return {
+		camera: formatCamera(parsed.Make, parsed.Model),
+		aperture: parsed.FNumber ?? null,
+		shutterSpeed: formatShutterSpeed(parsed.ExposureTime),
+		iso: parsed.ISO ?? null,
+		focalLength: parsed.FocalLength ?? null,
+		dateTaken: parsed.DateTimeOriginal
+			? new Date(parsed.DateTimeOriginal).toISOString().slice(0, 10)
+			: null
+	};
+}
+
+/** exifr reads an XMP lang-alt as a string, { lang, value }, or an array of those (one per language). */
+function readLangAlt(value: unknown): string | undefined {
+	const items: unknown[] = Array.isArray(value) ? value : [value];
+	const item =
+		items.find((i) => (i as { lang?: unknown } | null)?.lang === 'x-default') ?? items[0];
+	const text =
+		typeof item === 'object' && item !== null ? (item as { value?: unknown }).value : item;
+	return typeof text === 'string' && text.trim() !== '' ? text.trim() : undefined;
 }
 
 /** Upload a buffer to R2 via wrangler CLI (uses existing OAuth auth) */
@@ -228,6 +236,8 @@ interface ManifestEntry {
 	originalWidth: number;
 	originalHeight: number;
 	alt: string;
+	title?: string;
+	caption?: string;
 	exif: ExifData;
 	variants: ImageVariant[];
 }
@@ -269,16 +279,18 @@ async function processImage(
 	const metadata = await sharp(buffer).metadata();
 	const originalWidth = metadata.width ?? 0;
 	const originalHeight = metadata.height ?? 0;
-	const exifData = await extractExif(buffer);
+	const tags = await readTags(buffer);
+	const exifData = extractExif(tags);
 
 	if (!exifData.camera) {
 		console.warn(`  Skipping ${filename}: no camera model in EXIF data`);
 		return null;
 	}
 
-	// Preserve manually edited alt text from previous entry (non-empty = edited)
-	const previousEntry = existingById.get(id);
-	const alt = previousEntry && previousEntry.alt !== '' ? previousEntry.alt : '';
+	// The file's own alt text, else one edited by hand in the previous entry
+	const alt = readLangAlt(tags?.AltTextAccessibility) ?? (existing?.alt || '');
+	const title = readLangAlt(tags?.title);
+	const caption = readLangAlt(tags?.description) ?? readLangAlt(tags?.ImageDescription);
 
 	const hex = hashHex(hash);
 	const hashPrefix = hex.slice(0, 8);
@@ -324,7 +336,7 @@ async function processImage(
 
 	console.log(`  Uploaded ${variants.length} variants (${exifData.camera ?? 'unknown camera'})`);
 
-	return { id, hash, originalWidth, originalHeight, alt, exif: exifData, variants };
+	return { id, hash, originalWidth, originalHeight, alt, title, caption, exif: exifData, variants };
 }
 
 /** Run async tasks with bounded concurrency */
