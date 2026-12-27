@@ -104,11 +104,20 @@ function formatCamera(make: string | undefined, model: string | undefined): stri
 	return `${trimmedMake} ${trimmedModel}`;
 }
 
+/** The date on the camera's clock face ("2026:10:03 23:30:00" → "2026-10-03"), never moved between zones. */
+function clockFaceDate(value: unknown): string | null {
+	const match = typeof value === 'string' ? /^(\d{4})[:-](\d{2})[:-](\d{2})/.exec(value) : null;
+	if (!match || match[1] === '0000' || match[2] === '00' || match[3] === '00') return null;
+	return `${match[1]}-${match[2]}-${match[3]}`;
+}
+
 async function extractExif(buffer: Buffer): Promise<ExifData> {
 	try {
 		const parsed = await exifr.parse(buffer, {
 			pick: ['Make', 'Model', 'FNumber', 'ExposureTime', 'ISO', 'FocalLength', 'DateTimeOriginal'],
-			gps: false
+			gps: false,
+			// Keeps DateTimeOriginal as the camera wrote it, rather than a Date in this machine's zone
+			reviveValues: false
 		});
 
 		if (!parsed) {
@@ -128,9 +137,7 @@ async function extractExif(buffer: Buffer): Promise<ExifData> {
 			shutterSpeed: formatShutterSpeed(parsed.ExposureTime),
 			iso: parsed.ISO ?? null,
 			focalLength: parsed.FocalLength ?? null,
-			dateTaken: parsed.DateTimeOriginal
-				? new Date(parsed.DateTimeOriginal).toISOString().slice(0, 10)
-				: null
+			dateTaken: clockFaceDate(parsed.DateTimeOriginal)
 		};
 	} catch {
 		return {
