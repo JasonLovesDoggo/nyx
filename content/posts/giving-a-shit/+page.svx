@@ -1,0 +1,43 @@
+~~~
+description = "Why meeting people who sincerely give a shit means so much to me, and what it takes to be one of them."
+published_at = "2026-07-22"
+tags = ["craft", "standards", "engineering", "culture", "essay"]
+
+[title]
+text = "Giving a Shit Means So Much to Me"
+config = "4.5c[text-maroon] 2.5i 5.5c[text-peach] 3 3.5ci[text-yellow] 4.5c[text-teal] 2.5 4i"
+~~~
+
+<script lang="ts">
+	import GivingAShitVenn from '#components/posts/GivingAShitVenn.svelte';
+</script>
+
+There are few things I love more than meeting someone who sincerely gives a shit.
+
+You can feel it in the questions they ask and the details they notice. They make you look harder. Their care raises your own without requiring a speech about standards.
+
+I don't know how to measure that kind of care. I'm not sure it can be measured. But I know what work feels like when it's there.
+
+I keep trying to understand what these people have in common. The closest I can get is that they see clearly, care personally, and act.
+
+<GivingAShitVenn />
+
+Care seems to create its own obligation. Once something matters to you, doing nothing feels physically wrong. Nobody has to assign the problem. You willingly create more work for yourself because leaving it alone feels worse.
+
+You don't have to care about everything. It could be a product, a friendship, a piece of writing, or the way you leave a kitchen for the next person. You choose what deserves this part of you.
+
+Endless polish for its own sake misses the point. Invisible details earn the effort when they shave ten seconds off something someone does fifty times a day, or save the next person an hour of guessing. A detail that changes nothing for anyone doesn't matter.
+
+[Jony Ive once described](https://stripe.com/sessions/2025/a-conversation-with-sir-jony-ive) spending a Sunday thinking about the little paper tab that holds a cable inside an Apple product box.
+
+Pulling it only saves the customer a second or two, which is the entire point. He wanted the person opening the box to feel, "Somebody gave a shit about me."
+
+I love that. The tab is almost nothing, but the care is completely legible.
+
+Nobody owes every job their soul. You can't force this feeling out of someone, and trying only produces a performance of care.
+
+That's part of why it means so much when you find it. These people don't need to be persuaded that the thing could be better. They want you to find the holes in their thinking, and being around them makes the work feel alive.
+
+Fuck, I love people who give a shit.
+
+I want to keep being one of them.
