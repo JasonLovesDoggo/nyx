@@ -1,6 +1,6 @@
 ~~~
 description = "Why meeting people who sincerely give a shit means so much to me, and what it takes to be one of them."
-published_at = "2026-12-31"
+published_at = "2026-07-22"
 tags = ["craft", "standards", "engineering", "culture", "essay"]
 
 [title]
